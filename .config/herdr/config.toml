@@ -17,7 +17,7 @@ sidebar_width = 25
 enabled = false
 
 [keys]
-prefix = "Ctrl+a"
+prefix = "Ctrl+b"
 
 # Rebind prefix+1..9 to workspaces because I rarely open new tabs
 # Switch tabs with prefix+n and prefix+p instead
@@ -38,4 +38,4 @@ focus_pane_up = "prefix+k"
 focus_pane_right = "prefix+l"
 
 # Maximize/Minimize pane
-zoom = "prefix+m"
+zoom = "prefix+z"
