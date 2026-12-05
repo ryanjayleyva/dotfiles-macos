@@ -17,3 +17,36 @@
     conflictstyle = diff3
 [diff]
     colorMoved = default
+[color "status"]
+	header = "#818783"
+	added = "#babca7"
+	updated = "#babca7"
+	changed = "#9cbeba"
+	untracked = "#cac1c7"
+	branch = "#cac1c7"
+	nobranch = "#dbaeaf"
+	unmerged = "#dbaeaf"
+
+[color "branch"]
+	current = "#babca7"
+	local = "#cac1c7"
+	remote = "#9cbeba"
+	upstream = "#ccb6bf"
+	plain = "#dbd4c9"
+
+[color "diff"]
+	meta = "#818783"
+	frag = "#ccb6bf"
+	func = "#cac1c7"
+	old = "#dbaeaf"
+	new = "#babca7"
+	commit = "#dbbfaf"
+	whitespace = "#181818" "#dbaeaf"
+
+[color "decorate"]
+	HEAD = "#babca7"
+	branch = "#cac1c7"
+	remoteBranch = "#9cbeba"
+	tag = "#dbbfaf"
+	stash = "#ccb6bf"
+	grafted = "#818783"
