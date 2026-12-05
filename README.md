@@ -17,6 +17,7 @@ contributors.
 ### Terminal
 
 - [tmux](https://github.com/tmux/tmux)
+- [herdr](https://herdr.dev)
 
 ### Editor
 
