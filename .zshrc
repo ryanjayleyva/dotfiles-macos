@@ -1,3 +1,10 @@
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+# Initialization code that may require console input (password prompts, [y/n]
+# confirmations, etc.) must go above this block; everything else may go below.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
 # Set Homebrew environment statically because shellenv forks a subprocess
 export HOMEBREW_PREFIX="/opt/homebrew"
 
@@ -63,7 +70,9 @@ compinit -C -d "$ZSH_CACHE_DIR/zcompdump"
 [[ -f ~/.p10k.zsh ]] &&
   source ~/.p10k.zsh
 
-source ~/.config/zsh/cutiepro-zsh-syntax-highlighting.zsh
+source ~/.config/zsh/kasumi-eza.zsh
+source ~/.config/zsh/kasumi-p10k.zsh
+source ~/.config/zsh/kasumi-syntax.zsh
 
 [[ -f "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] &&
   source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
