@@ -5,6 +5,14 @@
 Personal macOS dotfiles managed with
 [GNU Stow](https://www.gnu.org/software/stow/).
 
+## Guides
+
+- [The Zsh Configuration I Can Reason About](https://rjleyva.com/posts/zsh/the-zsh-configuration-i-can-reason-about/)
+- [Forty-Eight Lines of WezTerm Configuration](https://rjleyva.com/posts/wezterm/forty-eight-lines-of-wezterm-configuration/)
+- [Restructuring My Tmux Configuration by Reason for Change](https://rjleyva.com/posts/tmux/restructuring-my-tmux-configuration-by-reason-for-change/)
+- [Setting Up herdr for Agentic Development](https://rjleyva.com/posts/herdr/setting-up-herdr-for-agentic-development/)
+- [Setup Neovim from Scratch with Native vim.pack and LSP](https://rjleyva.com/posts/neovim/setup-neovim-from-scratch-with-native-vim-pack-and-lsp/)
+
 ## Credits
 
 This config is mostly glue around these projects. Thanks to their authors and
