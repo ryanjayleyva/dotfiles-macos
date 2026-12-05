@@ -28,10 +28,6 @@
       "rev": "016802de402556da54c36bd7359b441266b01cdd",
       "src": "https://github.com/stevearc/conform.nvim"
     },
-    "cutiepro.nvim": {
-      "rev": "cb3a5482906ecae6a7ff7bf5500036707ae32126",
-      "src": "https://github.com/ryanjayleyva/cutiepro.nvim"
-    },
     "friendly-snippets": {
       "rev": "b2ea5c41a150ba72fb656eedb4ed0a86d138d945",
       "src": "https://github.com/rafamadriz/friendly-snippets"
@@ -39,6 +35,10 @@
     "gitsigns.nvim": {
       "rev": "ef707fb93301a9b856f36eae4c8f56f5b988a794",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "kasumi.nvim": {
+      "rev": "3c4939ccd21544273165e7e5f5a838a767adf926",
+      "src": "https://github.com/ryanjayleyva/kasumi.nvim"
     },
     "kulala.nvim": {
       "rev": "125751ea9f41c1ee966c5c7e3032e3539dd2f33e",
