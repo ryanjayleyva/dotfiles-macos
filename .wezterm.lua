@@ -1,7 +1,51 @@
 local wezterm = require("wezterm")
 local act = wezterm.action
 
-return {
+local RESIZE_STEP = 5 -- Set cells per resize keypress
+
+-- Show workspaces sorted, mark the current one
+local show_workspace_switcher = wezterm.action_callback(function(window, pane)
+	local current_workspace = window:active_workspace()
+	local choices = {}
+	local workspace_names = wezterm.mux.get_workspace_names()
+	table.sort(workspace_names)
+
+	for _, workspace_name in ipairs(workspace_names) do
+		local is_current = workspace_name == current_workspace
+		local text_color = is_current and "#dbaeaf" or "#9cbeba"
+
+		table.insert(choices, {
+			id = workspace_name,
+			label = wezterm.format({
+				{ Foreground = { Color = text_color } },
+				{ Attribute = { Intensity = is_current and "Bold" or "Normal" } },
+				{ Text = is_current and ("● " .. workspace_name) or workspace_name },
+			}),
+		})
+	end
+
+	window:perform_action(
+		act.InputSelector({
+			title = "Workspaces",
+			description = "Enter = switch, / = filter, Esc = cancel",
+			fuzzy = true,
+			fuzzy_description = wezterm.format({
+				{ Foreground = { Color = "#75a894" } },
+				{ Attribute = { Intensity = "Bold" } },
+				{ Text = "RJ Leyva Dev Workspaces: " },
+			}),
+			choices = choices,
+			action = wezterm.action_callback(function(inner_window, inner_pane, workspace_id)
+				if workspace_id then
+					inner_window:perform_action(act.SwitchToWorkspace({ name = workspace_id }), inner_pane)
+				end
+			end),
+		}),
+		pane
+	)
+end)
+
+local config = {
 	enable_tab_bar = false,
 	font_size = 18,
 	font = wezterm.font_with_fallback({ "CaskaydiaMono Nerd Font" }),
@@ -15,43 +59,44 @@ return {
 	},
 
 	colors = {
-		foreground = "#d5d0c9",
+		foreground = "#d3cdca",
 		background = "#181818",
 
-		cursor_bg = "#e5a1a3",
+		cursor_bg = "#d7bebd",
 		cursor_fg = "#181818",
-		cursor_border = "#e5a1a3",
+		cursor_border = "#d7bebd",
 		compose_cursor = "#caa2ca",
 
-		selection_fg = "#d5d0c9",
-		selection_bg = "#383838",
+		selection_fg = "#d3cdca",
+		selection_bg = "#2c2c2c",
 
-		scrollbar_thumb = "#383838",
+		scrollbar_thumb = "#2c2c2c",
 		split = "#181818",
 
 		ansi = {
-			"#000000",
-			"#f56e7f",
-			"#bec975",
-			"#f58669",
-			"#42d9c5",
-			"#d286b7",
-			"#37cb8a",
-			"#88847f",
+			"#040406",
+			"#dbaeaf",
+			"#babca7",
+			"#dcb2ac",
+			"#9cbeba",
+			"#ccb6bf",
+			"#75a894",
+			"#818783",
 		},
 
 		brights = {
-			"#2e2a27",
-			"#e5a1a3",
-			"#e8d6a7",
-			"#f3b061",
-			"#80c5de",
-			"#c3a6cb",
-			"#9ed7a8",
-			"#d7c3ba",
+			"#1e1d24",
+			"#d7bebd",
+			"#dbd4c9",
+			"#dbbfaf",
+			"#b3c2c9",
+			"#cac1c7",
+			"#b5c4b8",
+			"#d3cdca",
 		},
 	},
 
+	-- Set leader to Ctrl-b
 	leader = {
 		key = "b",
 		mods = "CTRL",
@@ -59,7 +104,6 @@ return {
 	},
 
 	keys = {
-		-- Enter pane management mode
 		{
 			key = "b",
 			mods = "LEADER|CTRL",
@@ -100,7 +144,7 @@ return {
 			action = act.ActivatePaneDirection("Right"),
 		},
 
-		-- Resize mode
+		-- Enter resize mode
 		{
 			key = "r",
 			mods = "LEADER",
@@ -124,17 +168,71 @@ return {
 			mods = "LEADER",
 			action = act.CloseCurrentPane({ confirm = true }),
 		},
+
+		-- Create workspace
+		{
+			key = "n",
+			mods = "LEADER",
+			action = act.PromptInputLine({
+				description = "New workspace name",
+				action = wezterm.action_callback(function(window, pane, new_workspace_name)
+					local is_cancelled_or_empty = not new_workspace_name or new_workspace_name == ""
+					if is_cancelled_or_empty then
+						return
+					end
+
+					window:perform_action(act.SwitchToWorkspace({ name = new_workspace_name }), pane)
+				end),
+			}),
+		},
+
+		-- Switch workspaces
+		{
+			key = "w",
+			mods = "LEADER",
+			action = show_workspace_switcher,
+		},
+
+		-- Rename workspace
+		{
+			key = "$",
+			mods = "LEADER",
+			action = act.PromptInputLine({
+				description = "Rename workspace",
+				action = wezterm.action_callback(function(window, _, new_workspace_name)
+					local is_cancelled_or_empty = not new_workspace_name or new_workspace_name == ""
+					if is_cancelled_or_empty then
+						return
+					end
+
+					wezterm.mux.rename_workspace(window:active_workspace(), new_workspace_name)
+				end),
+			}),
+		},
 	},
 
 	key_tables = {
 		resize_pane = {
-			{ key = "h", action = act.AdjustPaneSize({ "Left", 5 }) },
-			{ key = "j", action = act.AdjustPaneSize({ "Down", 5 }) },
-			{ key = "k", action = act.AdjustPaneSize({ "Up", 5 }) },
-			{ key = "l", action = act.AdjustPaneSize({ "Right", 5 }) },
+			{ key = "h", action = act.AdjustPaneSize({ "Left", RESIZE_STEP }) },
+			{ key = "j", action = act.AdjustPaneSize({ "Down", RESIZE_STEP }) },
+			{ key = "k", action = act.AdjustPaneSize({ "Up", RESIZE_STEP }) },
+			{ key = "l", action = act.AdjustPaneSize({ "Right", RESIZE_STEP }) },
 
 			{ key = "Escape", action = "PopKeyTable" },
 			{ key = "Enter", action = "PopKeyTable" },
 		},
 	},
 }
+
+-- Bind numbered workspaces 0-9
+for workspace_number = 0, 9 do
+	local workspace_name = tostring(workspace_number)
+
+	table.insert(config.keys, {
+		key = workspace_name,
+		mods = "LEADER",
+		action = act.SwitchToWorkspace({ name = workspace_name }),
+	})
+end
+
+return config
