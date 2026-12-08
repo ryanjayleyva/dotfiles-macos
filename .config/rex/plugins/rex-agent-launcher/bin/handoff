@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Print a prompt that points a new agent at a previous session, and copy it.
+#
+# Usage: handoff [--agent claude|pi] [session-id | transcript-file]
+#
+# Without an argument, use $CLAUDE_CODE_SESSION_ID (claude only), then the
+# newest session in the current directory.
+#
+# Exit statuses:
+#   1  no session found, or bad arguments
+
+set -euo pipefail
+
+agent=claude
+agent_name="Claude Code"
+projects_directory=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects
+
+# Print the header comment as usage text.
+print_usage() {
+  sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p;}' "$0"
+}
+
+# Print the agent's session folder for a directory.
+# Keep in sync with project_folder_for in sessions/*.zsh (bash can't source zsh).
+project_directory_for() {
+  local directory=$1
+  if [[ $agent == pi ]]; then
+    directory=${directory#[/\\]}
+    echo "$projects_directory/--${directory//[\/\\:]/-}--"
+  else
+    echo "$projects_directory/${directory//[^a-zA-Z0-9]/-}"
+  fi
+}
+
+# Print the transcript path for a session id, searching every project.
+transcript_for_id() {
+  local session_id=$1
+  local transcript
+
+  # Match Pi's <timestamp>_<id> file names too.
+  for transcript in "$projects_directory"/*/"$session_id".jsonl \
+    "$projects_directory"/*/*_"$session_id".jsonl; do
+    if [[ -f $transcript ]]; then
+      echo "$transcript"
+      return
+    fi
+  done
+  return 1
+}
+
+# Print the newest transcript for a directory, or fail when there is none.
+newest_transcript_in() {
+  local project_directory
+  local transcript
+  local newest=""
+
+  project_directory=$(project_directory_for "$1")
+  # An unmatched glob stays literal and fails the -f test.
+  for transcript in "$project_directory"/*.jsonl; do
+    if [[ -f $transcript && (-z $newest || $transcript -nt $newest) ]]; then
+      newest=$transcript
+    fi
+  done
+  [[ -n $newest ]] || return 1
+  echo "$newest"
+}
+
+# Print the transcript path for an optional id or file, or fail with a message.
+find_transcript() {
+  local argument=$1
+  local transcript
+
+  if [[ $argument == *.jsonl && -f $argument ]]; then
+    # Make the path absolute.
+    echo "$(cd "$(dirname "$argument")" && pwd -P)/$(basename "$argument")"
+  elif [[ -n $argument ]]; then
+    # Reject slashes so the id stays inside the projects folder.
+    if [[ $argument == */* ]]; then
+      echo "handoff: not a session id: $argument" >&2
+      return 1
+    fi
+    transcript=$(transcript_for_id "$argument") || {
+      echo "handoff: no $agent_name session with id $argument" >&2
+      return 1
+    }
+    echo "$transcript"
+  else
+    # Try the resolved path too, since $PWD keeps symlinks.
+    transcript=$(newest_transcript_in "$PWD" ||
+      newest_transcript_in "$(pwd -P)") || {
+      echo "handoff: no $agent_name session found for $PWD" >&2
+      return 1
+    }
+    echo "$transcript"
+  fi
+}
+
+# Copy text with pbcopy, or fail when it is missing.
+copy_to_clipboard() {
+  command -v pbcopy >/dev/null 2>&1 || return 1
+  printf '%s' "$1" | pbcopy
+}
+
+if [[ ${1:-} == --agent ]]; then
+  case ${2:-} in
+    claude) ;;
+    pi)
+      agent=pi
+      agent_name=Pi
+      projects_directory=$HOME/.pi/agent/sessions
+      ;;
+    *)
+      print_usage >&2
+      exit 1
+      ;;
+  esac
+  shift 2
+fi
+
+if (($# > 1)) || [[ ${1:-} == -* ]]; then
+  print_usage >&2
+  exit 1
+fi
+
+# Default to the current Claude Code session.
+session_argument=${1:-}
+if [[ -z $session_argument && $agent == claude ]]; then
+  session_argument=${CLAUDE_CODE_SESSION_ID:-}
+fi
+transcript=$(find_transcript "$session_argument") || exit 1
+
+# Quote paths that contain spaces.
+reference=$transcript
+if [[ $transcript == *[[:space:]]* ]]; then
+  reference="\"$transcript\""
+fi
+prompt="Read $reference for context on the previous task."
+
+echo "$prompt"
+if copy_to_clipboard "$prompt"; then
+  echo "(copied to the clipboard)" >&2
+fi

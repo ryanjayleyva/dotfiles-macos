@@ -1,0 +1,724 @@
+#!/usr/bin/env zsh
+# Pick a terminal coding agent and launch it.
+#
+# Usage: agent-picker [AGENTS_FILE]
+#
+# AGENTS_FILE lines: Display name|binary[,alt-binary]|install url[|description[|args hint]]
+
+agents_file=${1:-${0:A:h:h}/agents.conf}
+# Load read_key and key_hint.
+source "${0:A:h:h}/lib/tui.zsh"
+
+# Rows reserved around the agent list, excluding the banner.
+reserved_lines=10
+launch_label="Launch in "
+state_file=${XDG_STATE_HOME:-$HOME/.local/state}/rex-agent-launcher/last
+
+# Banner size thresholds.
+banner_logo_rows=18
+banner_logo_columns=14
+
+# Width of the row prefix before the name.
+row_prefix_width=7
+last_used_tag="   (Last used)"
+
+bold=$'\033[1m'
+dim=$'\033[2m'
+invert=$'\033[7m'
+reset=$'\033[0m'
+
+# Use only muted palette colors (0-7), never with bold: bold maps to bright.
+# NO_COLOR disables all colors.
+if [[ -n ${NO_COLOR-} ]]; then
+  accent="" green="" yellow=""
+  selected_style=$invert
+  selected_text=""
+  banner_color=""
+else
+  accent=$'\033[34m'        # aqua
+  green=$'\033[32m'         # sage
+  yellow=$'\033[33m'        # blush
+# Selection bar: accent background, black text.
+  selected_style=$'\033[44m\033[30m'
+  selected_text=$'\033[22m\033[30m'
+# Use fixed orange (#D97757): 24-bit when supported, else 256-color.
+  if [[ ${COLORTERM-} == (truecolor|24bit) ]]; then
+    banner_color=$'\033[38;2;217;119;87m'
+  else
+    banner_color=$'\033[38;5;173m'
+  fi
+fi
+border=$dim
+
+# Rex logo rows.
+banner_rows=(
+  "${banner_color}  ▄█  ▄█  ▄█${reset}"
+  "${banner_color}▄█▀ ▄█▀ ▄█▀${reset}"
+  "${banner_color}▀   ▀   ▀${reset}"
+)
+
+# Agent data, one entry per agent, sorted by name.
+agent_names=()
+agent_urls=()
+agent_descriptions=()  # optional
+agent_hints=()         # optional
+agent_bins=()       # resolved binary, empty when missing
+agent_candidates=() # binaries from agents.conf
+agent_shortcuts=()  # 1-9, empty otherwise
+typeset -A agent_for_shortcut
+
+last_used=0         # last launched index, 0 when none
+selected=1          # agent index, 0 when none
+first_visible=1     # first drawn position in $view
+show_missing=0      # 1 when Not installed is expanded
+installed_count=0   # ignores the filter
+missing_count=0     # ignores the filter
+installed_match_count=0
+missing_match_count=0
+filtering=0         # 1 while typing a filter
+choosing=0          # 1 while the install menu is open
+choice=1            # install menu row
+install_methods=()  # one per menu row
+install_commands=() # shown beside each method
+installer=${0:A:h}/install.sh
+filter_query=""
+message=""
+
+# Screen rows: agent index, -1 Installed heading, -2 Not installed heading.
+view=()
+
+# Load agents from agents.conf.
+load_agents() {
+  local line fields candidate binary
+  local lines=()
+  local shortcut=0 skipped=0
+
+  for line in "${(@f)$(<$agents_file)}"; do
+    [[ -z ${line//[[:space:]]/} || $line == \#* ]] && continue
+    lines+=("$line")
+  done
+
+  for line in "${(@oi)lines}"; do
+    fields=("${(@s:|:)line}")
+    if (( ${#fields} < 3 || ${#fields} > 5 )) || [[ -z $fields[1] || -z $fields[2] || -z $fields[3] ]]; then
+      (( skipped++ ))
+      continue
+    fi
+
+# Use the first binary on PATH.
+    binary=""
+    for candidate in ${(s:,:)fields[2]}; do
+      if (( $+commands[$candidate] )); then
+        binary=$candidate
+        break
+      fi
+    done
+
+    agent_names+=("$fields[1]")
+    agent_urls+=("$fields[3]")
+    agent_descriptions+=("${fields[4]}")
+    agent_hints+=("${fields[5]}")
+    agent_bins+=("$binary")
+    agent_candidates+=("$fields[2]")
+
+# Number the first nine installed agents.
+    if [[ -n $binary ]] && (( shortcut < 9 )); then
+      (( shortcut++ ))
+      agent_shortcuts+=("$shortcut")
+      agent_for_shortcut[$shortcut]=${#agent_names}
+    else
+      agent_shortcuts+=("")
+    fi
+  done
+
+  (( skipped )) && message="Skipped $skipped malformed line(s) in $agents_file"
+}
+
+# Preselect the last launched agent when it is listed.
+select_last_used() {
+  local last i
+  [[ -r $state_file ]] || return
+  last=$(<$state_file)
+  [[ -n $last ]] || return
+
+  for i in {1..$agent_count}; do
+    if [[ $agent_names[i] == $last && -n $agent_bins[i] ]]; then
+      last_used=$i
+      (( ${view[(Ie)$i]} )) && selected=$i
+      return
+    fi
+  done
+}
+
+# Save the launched agent. Ignore write failures.
+remember_agent() {
+  mkdir -p ${state_file:h} 2>/dev/null && print -r -- $1 >| $state_file 2>/dev/null
+  return 0
+}
+
+# Count groups. Expand Not installed when nothing is installed.
+count_groups() {
+  local i
+  for i in {1..$agent_count}; do
+    if [[ -n $agent_bins[i] ]]; then
+      (( installed_count++ ))
+    else
+      (( missing_count++ ))
+    fi
+  done
+  (( installed_count == 0 )) && show_missing=1
+}
+
+# Match when a word in the name starts with the filter, ignoring case.
+agent_matches_filter() {
+  local agent=$1
+  [[ " ${(L)agent_names[agent]}" == *[\ -]"${(L)filter_query}"* ]]
+}
+
+# Select the first listed agent, or 0 when none.
+select_first_listed() {
+  local entry
+  selected=0
+  for entry in $view; do
+    if (( entry > 0 )); then
+      selected=$entry
+      return
+    fi
+  done
+}
+
+# Rebuild the view from filter matches. Hide Not installed unless expanded or filtering.
+build_view() {
+  local i
+  local installed_matches=() missing_matches=()
+
+  for i in {1..$agent_count}; do
+    agent_matches_filter $i || continue
+    if [[ -n $agent_bins[i] ]]; then
+      installed_matches+=($i)
+    else
+      missing_matches+=($i)
+    fi
+  done
+  installed_match_count=${#installed_matches}
+  missing_match_count=${#missing_matches}
+
+  view=()
+  (( installed_match_count )) && view+=(-1 $installed_matches)
+  if (( missing_match_count )); then
+    view+=(-2)
+    (( show_missing || ${#filter_query} )) && view+=($missing_matches)
+  fi
+
+# Reselect when the selected agent got hidden.
+  if (( ! ${view[(Ie)$selected]} )); then
+    select_first_listed
+  fi
+}
+
+# Toggle the Not installed group.
+toggle_missing() {
+  (( installed_count == 0 || missing_count == 0 )) && return
+  (( show_missing = ! show_missing ))
+  build_view
+}
+
+# Move the selection by $1, skipping headings.
+move_selection() {
+  (( selected == 0 )) && return
+
+  local step=$1
+  local next=$(( ${view[(ie)$selected]} + step ))
+  while (( next >= 1 && next <= ${#view} )); do
+    if (( view[next] > 0 )); then
+      selected=$view[next]
+      return
+    fi
+    (( next += step ))
+  done
+}
+
+# Rebuild the view and select the first match.
+apply_filter() {
+  build_view
+  select_first_listed
+}
+
+# Append a character to the filter.
+append_to_filter() {
+  filter_query+=$1
+  apply_filter
+}
+
+# Delete a filter character, or stop filtering when empty.
+delete_filter_character() {
+  if [[ -z $filter_query ]]; then
+    stop_filter
+    return
+  fi
+  filter_query=${filter_query%?}
+  apply_filter
+}
+
+# Clear the filter and show the full list.
+stop_filter() {
+  filtering=0
+  filter_query=""
+  build_view
+}
+
+# Print a box rule: $1/$2 corners, $3 bold title, $4 right-aligned note.
+box_rule() {
+  local left=$1 right=$2 title=$3 note=$4
+  local used=0 fill dashes empty=""
+  local line="${border}${left}${reset}"
+
+  # Truncate a title that does not fit.
+  if (( ${#title} > box_inner - 4 )); then
+    title="${title[1,$(( box_inner - 5 ))]}…"
+  fi
+  if [[ -n $title ]]; then
+    line+="${border}─ ${reset}${bold}${title}${reset}${border} ${reset}"
+    (( used += 3 + ${#title} ))
+  fi
+  # Drop the note when it does not fit.
+  if [[ -n $note ]] && (( used + 3 + ${#note} > box_inner )); then
+    note=""
+  fi
+  if [[ -n $note ]]; then
+    (( used += 3 + ${#note} ))
+  fi
+  fill=$(( box_inner - used ))
+  (( fill < 0 )) && fill=0
+  dashes=${(l:$fill::─:)empty}
+  line+="${border}${dashes}${reset}"
+  [[ -n $note ]] && line+="${border} ${reset}${dim}${note}${reset}${border} ─${reset}"
+  line+="${border}${right}${reset}"
+  print -r -- "$line"
+}
+
+# Draw one agent row. Draw the selected row as a full-width bar.
+draw_agent_row() {
+  local agent=$1
+  local shortcut=${agent_shortcuts[agent]:-·}
+  local glyph glyph_color name_color pad tag=""
+  local edge="${border}│${reset}"
+
+  if [[ -n $agent_bins[agent] ]]; then
+    glyph=●
+    glyph_color=$green
+    name_color=""
+  else
+    glyph=○
+    glyph_color=$dim
+    name_color=$dim
+  fi
+
+  (( agent == last_used )) && tag=$last_used_tag
+
+  pad=$(( box_inner - row_prefix_width - ${#agent_names[agent]} - ${#tag} ))
+  # Drop the tag when the row is too narrow.
+  if (( pad < 0 )); then
+    tag=""
+    pad=$(( box_inner - row_prefix_width - ${#agent_names[agent]} ))
+    (( pad < 0 )) && pad=0
+  fi
+
+  # Quote every argument: zsh drops unquoted empty ones, shifting the rest.
+  if (( agent == selected )); then
+    printf '%s%s %s%s%s %-3s %s%s%*s%s%s\n' \
+      "$edge" "$selected_style" "$glyph_color" "$glyph" "$selected_text" "$shortcut" \
+      "$agent_names[agent]" "$tag" $pad '' "$reset" "$edge"
+  else
+    printf '%s %s%s%s %-3s %s%s%s%s%s%*s%s\n' \
+      "$edge" "$glyph_color" "$glyph" "$reset" "$shortcut" "$name_color" \
+      "$agent_names[agent]" "$reset" "$dim" "$tag" $pad '' "$reset$edge"
+  fi
+}
+
+# Choose the banner size for the terminal.
+choose_banner() {
+  local rows=$1 columns=$2
+  if (( rows >= banner_logo_rows && columns >= banner_logo_columns )); then
+    banner_mode=logo header_rows=${#banner_rows}
+  else
+    banner_mode=title header_rows=1
+  fi
+}
+
+# Print the banner.
+draw_header() {
+  local row
+  case $banner_mode in
+    logo)
+      for row in {1..${#banner_rows}}; do
+        print -r -- " ${banner_rows[row]}"
+      done
+      ;;
+    *)
+      print -r -- "${accent}▌${reset}${bold}Rex Agent Launcher${reset}"
+      ;;
+  esac
+}
+
+# Print the install menu.
+draw_install_menu() {
+  local columns=$1 i label text
+  local sep="${dim}  ${reset}"
+
+  print -r -- " ${bold}Install $agent_names[selected] with${reset}"
+  for i in {1..${#install_methods}}; do
+    case $install_methods[i] in
+      brew) label=Homebrew ;;
+      docs) label="Install page" ;;
+      *)    label=$install_methods[i] ;;
+    esac
+    text="$(printf '%-13s' "$label")${install_commands[i]}"
+    (( ${#text} > columns - 4 )) && text="${text[1,$(( columns - 5 ))]}…"
+    if (( i == choice )); then
+      printf ' %s %-*s %s\n' "$selected_style" $(( columns - 4 )) "$text" "$reset"
+    else
+      printf '  %s%s%s\n' "$dim" "$text" "$reset"
+    fi
+  done
+  print -r -- " $(key_hint j/k move)$sep$(key_hint enter install)$sep$(key_hint esc cancel)"
+}
+
+# Redraw the screen.
+draw() {
+  # Read terminal size.
+  local terminal_size=$(stty size 2>/dev/null)
+  local terminal_rows=${terminal_size%% *}
+  local terminal_columns=${terminal_size##* }
+  : ${terminal_rows:=24} ${terminal_columns:=80}
+
+  local banner_mode header_rows
+  choose_banner $terminal_rows $terminal_columns
+  # Reserve rows for the install menu.
+  local menu_rows=0
+  (( choosing )) && menu_rows=$(( ${#install_methods} - 1 ))
+  local visible_rows=$(( terminal_rows - reserved_lines - header_rows - menu_rows ))
+  (( visible_rows < 3 )) && visible_rows=3
+  (( visible_rows > ${#view} )) && visible_rows=${#view}
+  box_inner=$(( terminal_columns - 2 ))
+  (( box_inner < 10 )) && box_inner=10
+
+  # Keep the selected row and its heading visible.
+  local selected_pos=${view[(ie)$selected]}
+  local top_pos=$selected_pos
+  (( top_pos > 1 && view[top_pos - 1] < 0 )) && (( top_pos-- ))
+  (( top_pos < first_visible )) && first_visible=$top_pos
+  (( selected_pos >= first_visible + visible_rows )) && first_visible=$(( selected_pos - visible_rows + 1 ))
+  # Avoid blank rows after the list shrinks.
+  (( first_visible + visible_rows - 1 > ${#view} )) && first_visible=$(( ${#view} - visible_rows + 1 ))
+  (( first_visible < 1 )) && first_visible=1
+  local last_visible=$(( first_visible + visible_rows - 1 ))
+
+  # Count agents scrolled off above and below.
+  local above=0 below=0 pos entry
+  for (( pos = 1; pos < first_visible; pos++ )); do (( view[pos] > 0 )) && (( above++ )); done
+  for (( pos = last_visible + 1; pos <= ${#view}; pos++ )); do (( view[pos] > 0 )) && (( below++ )); done
+
+  printf '\033[2J\033[H\033[?25l'
+  # Show the launch directory, ~-shortened and left-trimmed.
+  local launch_dir=$PWD
+  if [[ -n $HOME && ( $PWD == $HOME || $PWD == $HOME/* ) ]]; then
+    launch_dir="~${PWD#$HOME}"
+  fi
+  local max_dir=$(( terminal_columns - 1 - ${#launch_label} ))
+  if (( ${#launch_dir} > max_dir )); then
+    (( max_dir < 2 )) && max_dir=2
+    launch_dir="…${launch_dir: -$(( max_dir - 1 ))}"
+  fi
+
+  draw_header
+  print -r -- "${dim}${launch_label}${launch_dir}${reset}"
+  if (( filtering )); then
+    print -r -- "${accent}/${reset}${filter_query}${invert} ${reset}"
+  else
+    print
+  fi
+
+  # Put the first heading on the top border and later ones on rules. Put scroll notes on borders.
+  local title note up_note="" down_note="" top_done=0 rule_left
+  (( above )) && up_note="▲ $above more"
+  (( below )) && down_note="▼ $below more"
+
+  if (( ${#view} == 0 )); then
+    box_rule ╭ ╮
+    printf '%s %s%s%*s%s\n' "${border}│${reset}" "$dim" "No agents match \"${filter_query}\"" \
+      $(( box_inner - 19 - ${#filter_query} )) '' "${reset}${border}│${reset}"
+  fi
+
+  for (( pos = first_visible; pos <= last_visible; pos++ )); do
+    entry=$view[pos]
+
+    if (( entry < 0 )); then
+      if (( entry == -1 )); then
+        title="Installed (${installed_match_count})"
+        note=""
+      else
+        title="Not installed (${missing_match_count})"
+        # Skip the note while filtering.
+        if [[ -n $filter_query ]]; then
+          note=""
+        elif (( show_missing )); then
+          note="? hide"
+        else
+          note="? show"
+        fi
+      fi
+      if (( ! top_done )); then
+        box_rule ╭ ╮ "$title" "${up_note:-$note}"
+      else
+        box_rule ├ ┤ "$title" "$note"
+      fi
+      top_done=1
+      continue
+    fi
+
+    # Open the top border when the heading is scrolled off.
+    if (( ! top_done )); then
+      box_rule ╭ ╮ "" "$up_note"
+      top_done=1
+    fi
+    draw_agent_row $entry
+  done
+  box_rule ╰ ╯ "" "$down_note"
+
+  if (( choosing )); then
+    draw_install_menu $terminal_columns
+  else
+    # Show the description and install URL.
+    local description=""
+    (( selected > 0 )) && description=$agent_descriptions[selected]
+    if (( ${#description} > terminal_columns - 1 )); then
+      description="${description[1,$(( terminal_columns - 2 ))]}…"
+    fi
+    print -r -- " $description"
+    if (( selected > 0 )) && [[ -z $agent_bins[selected] ]]; then
+      print -r -- " ${dim}Install: ${agent_urls[selected]}${reset}"
+    else
+      print
+    fi
+    local sep="${dim}  ${reset}"
+    if (( filtering )); then
+      print -r -- " $(key_hint type filter)$sep$(key_hint ↑↓ move)$sep$(key_hint enter launch)$sep$(key_hint ctrl+e args)$sep$(key_hint esc clear)"
+    else
+      print -r -- " $(key_hint j/k move)$sep$(key_hint enter 'launch or install')$sep$(key_hint 1-9 launch)$sep$(key_hint ctrl+e args)$sep$(key_hint / filter)"
+    fi
+  fi
+  if [[ -n $message ]]; then
+    print
+    print -r -- " ${yellow}${message}${reset}"
+  fi
+}
+
+# Open a URL in the browser. Succeed only when it started.
+open_url() {
+  open "$1" </dev/null >/dev/null 2>&1
+}
+
+# Re-read agents.conf and rebuild the list.
+reload_agents() {
+  agent_names=() agent_urls=() agent_descriptions=() agent_hints=()
+  agent_bins=() agent_candidates=() agent_shortcuts=()
+  agent_for_shortcut=()
+  installed_count=0 missing_count=0 last_used=0 first_visible=1
+  load_agents
+  agent_count=${#agent_names}
+  count_groups
+  build_view
+  select_first_listed
+  select_last_used
+}
+
+# Print the binary install.sh knows the agent by.
+primary_binary() {
+  local candidates=(${(s:,:)agent_candidates[$1]})
+  print -r -- $candidates[1]
+}
+
+# Open the install menu, or the install page when there are no options.
+# open the page right away.
+begin_install() {
+  local name=$agent_names[selected] url=$agent_urls[selected]
+  local lines line
+  install_methods=() install_commands=()
+
+  if lines=$("$installer" "$(primary_binary $selected)" --options 2>/dev/null); then
+    for line in ${(f)lines}; do
+      install_methods+=("${line%%|*}")
+      install_commands+=("${line#*|}")
+    done
+  fi
+
+  if (( ${#install_methods} == 0 )); then
+    if open_url "$url"; then
+      message="$name is not installed. Opened $url in your browser."
+    else
+      message="$name is not installed. Install: $url"
+    fi
+    return
+  fi
+
+  install_methods+=(docs)
+  install_commands+=("$url")
+  choice=1
+  choosing=1
+}
+
+# Run the chosen install method and rebuild the list.
+run_install() {
+  local method=$install_methods[choice] name=$agent_names[selected] url=$agent_urls[selected]
+  local primary=$(primary_binary $selected)
+  local result i
+  choosing=0
+
+  if [[ $method == docs ]]; then
+    if open_url "$url"; then
+      message="Opened $url in your browser."
+    else
+      message="Install: $url"
+    fi
+    return
+  fi
+
+  printf '\033[?25h\033[2J\033[H'
+  print -r -- "${bold}Installing $name${reset}"
+  print
+  "$installer" "$primary" --method "$method"
+  result=$?
+  rehash
+  print
+  print -rn -- "${dim}Press enter to go back to the list${reset}"
+  read -r
+
+  reload_agents
+  for i in {1..$agent_count}; do
+    if [[ $agent_names[i] == $name ]]; then
+      [[ -n $agent_bins[i] ]] && selected=$i
+      break
+    fi
+  done
+  if (( result != 0 )); then
+    message="Installing $name failed (exit status $result)."
+  elif [[ -n $agent_bins[selected] && $agent_names[selected] == $name ]]; then
+    message="$name is installed. Press enter to launch it."
+  else
+    message="$name installed, but $primary is not on PATH yet. Open a new shell."
+  fi
+}
+
+# Launch the selected agent with "$@", or start install when missing.
+launch_selected() {
+  # Skip when nothing is selected.
+  (( selected == 0 )) && return
+
+  local name=$agent_names[$selected]
+  local bin=$agent_bins[$selected]
+  local url=$agent_urls[$selected]
+
+  if [[ -n $bin ]]; then
+    remember_agent $name
+    printf '\033[?25h\033[2J\033[H'
+    exec "$bin" "$@"
+  fi
+
+  begin_install
+}
+
+# Prompt for arguments and launch. Cancel on empty input.
+launch_with_arguments() {
+  (( selected == 0 )) && return
+  if [[ -z $agent_bins[selected] ]]; then
+    launch_selected
+    return
+  fi
+
+  local extra words
+  printf '\033[?25h\n'
+  print -r -- "${dim}Hint: ${agent_hints[selected]:-run $agent_bins[selected] --help to see the options}${reset}"
+  print -rn -- "Arguments for $agent_names[selected] (empty to cancel): "
+  read -r extra || return
+  [[ -z ${extra//[[:space:]]/} ]] && return
+  # Split with shell quoting.
+  words=(${(z)extra})
+  launch_selected "${(@Q)words[@]}"
+}
+
+# Handle a key while browsing.
+handle_browse_key() {
+  local index
+
+  case $key in
+    j|down) move_selection 1 ;;
+    k|up)   move_selection -1 ;;
+    '?'|$'\t') toggle_missing ;;
+    [1-9])
+      index=${agent_for_shortcut[$key]}
+      [[ -n $index ]] && { selected=$index; launch_selected }
+      ;;
+    $'\n'|$'\r') launch_selected ;;
+    $'\005') launch_with_arguments ;;  # ctrl+e
+    /) filtering=1 ;;
+    [[:alpha:]]) filtering=1; append_to_filter "$key" ;;
+  esac
+}
+
+# Handle a key while the install menu is open.
+handle_choose_key() {
+  case $key in
+    j|down|$'\016') (( choice < ${#install_methods} )) && (( choice++ )) ;;
+    k|up|$'\020')   (( choice > 1 )) && (( choice-- )) ;;
+    escape|q)       choosing=0 ;;
+    $'\n'|$'\r')    run_install ;;
+  esac
+}
+
+# Handle a key while filtering.
+handle_filter_key() {
+  case $key in
+    up|$'\020')   move_selection -1 ;;  # ctrl+p
+    down|$'\016') move_selection 1 ;;   # ctrl+n
+    escape)       stop_filter ;;
+    $'\n'|$'\r')  launch_selected ;;
+    $'\005')       launch_with_arguments ;;  # ctrl+e
+    $'\177'|$'\b') delete_filter_character ;;
+    *) [[ $key == [[:print:]] ]] && append_to_filter "$key" ;;
+  esac
+}
+
+if [[ ! -r $agents_file ]]; then
+  print -u2 "agent-picker: cannot read agents file: $agents_file"
+  exit 1
+fi
+
+load_agents
+agent_count=${#agent_names}
+if (( agent_count == 0 )); then
+  print -u2 "agent-picker: no valid agents in $agents_file"
+  exit 1
+fi
+count_groups
+build_view
+select_first_listed
+select_last_used
+
+# Restore the cursor on exit.
+trap 'printf "\033[?25h"' EXIT
+trap 'exit 1' HUP INT TERM
+
+while true; do
+  draw
+  read_key || exit 0
+  message=""
+
+  if (( choosing )); then
+    handle_choose_key
+  elif (( filtering )); then
+    handle_filter_key
+  else
+    handle_browse_key
+  fi
+done
