@@ -79,7 +79,6 @@ source ~/.config/zsh/kasumi-syntax.zsh
 
 # Register aliases
 alias vim="nvim"
-alias tmux-s="$HOME/dotfiles-macos/scripts/tmux-sessionaire.sh"
 
 if (( $+commands[eza] )); then
   alias ll='eza --long --all --git --icons --time-style=iso --group --classify=auto'
