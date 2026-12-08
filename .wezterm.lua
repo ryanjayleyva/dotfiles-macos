@@ -98,26 +98,26 @@ local config = {
 
 	-- Set leader to Ctrl-b
 	leader = {
-		key = "b",
+		key = "a",
 		mods = "CTRL",
 		timeout_milliseconds = 1000,
 	},
 
 	keys = {
 		{
-			key = "b",
+			key = "a",
 			mods = "LEADER|CTRL",
 			action = act.SendKey({ key = "b", mods = "CTRL" }),
 		},
 
 		-- Split panes
 		{
-			key = "v",
+			key = "%",
 			mods = "LEADER",
 			action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }),
 		},
 		{
-			key = "-",
+			key = '"',
 			mods = "LEADER",
 			action = act.SplitVertical({ domain = "CurrentPaneDomain" }),
 		},
@@ -171,7 +171,7 @@ local config = {
 
 		-- Create workspace
 		{
-			key = "n",
+			key = ":",
 			mods = "LEADER",
 			action = act.PromptInputLine({
 				description = "New workspace name",
@@ -188,7 +188,7 @@ local config = {
 
 		-- Switch workspaces
 		{
-			key = "w",
+			key = "s",
 			mods = "LEADER",
 			action = show_workspace_switcher,
 		},
