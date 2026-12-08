@@ -34,7 +34,7 @@ load_sessions() {
   session_count=${#session_files}
 }
 
-# Map /Users/me/my.app to --Users-me-my.app--.
+# Map /Users/you/my.app to --Users-you-my.app--.
 project_folder_for() {
   local directory=${1#[/\\]}
   print -r -- "--${directory//[\/\\:]/-}--"
