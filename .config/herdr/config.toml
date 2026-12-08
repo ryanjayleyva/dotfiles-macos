@@ -29,8 +29,8 @@ next_tab = "prefix+n"
 previous_tab = "prefix+p"
 
 # Splits and panes
-split_vertical = "prefix+v"
-split_horizontal = "prefix+minus"
+split_vertical = "prefix+%"
+split_horizontal = "prefix+\""
 
 focus_pane_left = "prefix+h"
 focus_pane_down = "prefix+j"
