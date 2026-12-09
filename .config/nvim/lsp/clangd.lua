@@ -44,13 +44,11 @@ return {
 			client:request(
 				'textDocument/switchSourceHeader',
 				params,
-				function(err, result)
-					if err then
-						vim.notify(err.message, vim.log.levels.ERROR)
-					elseif not result then
-						vim.notify('No source or header found', vim.log.levels.WARN)
-					else
+				function(_, result)
+					if result then
 						vim.cmd.edit(vim.uri_to_fname(result))
+					else
+						vim.notify('No source or header found', vim.log.levels.WARN)
 					end
 				end,
 				buffer
