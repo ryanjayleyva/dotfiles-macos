@@ -66,3 +66,17 @@ end, { desc = 'Run tests in file' })
 vim.keymap.set('n', '<leader>td', function()
 	neotest.run.run({ strategy = 'dap' })
 end, { desc = 'Debug nearest test' })
+
+-- Playwright
+vim.keymap.set(
+	'n',
+	'<leader>tp',
+	'<Cmd>NeotestPlaywrightProject<CR>',
+	{ desc = 'Select Playwright projects' }
+)
+vim.keymap.set(
+	'n',
+	'<leader>tP',
+	'<Cmd>NeotestPlaywrightPreset<CR>',
+	{ desc = 'Select Playwright preset' }
+)
