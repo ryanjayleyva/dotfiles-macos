@@ -3,6 +3,8 @@ tap "driceroland/tap"
 tap "qmk/qmk"
 
 # Languages & runtimes
+brew "bear"
+brew "cmake"
 brew "go"
 brew "node"
 brew "pnpm"
