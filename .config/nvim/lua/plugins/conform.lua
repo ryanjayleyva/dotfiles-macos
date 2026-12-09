@@ -22,6 +22,8 @@ require('conform').setup({
 	},
 
 	formatters_by_ft = {
+		c = { 'clang-format' },
+		cpp = { 'clang-format' },
 		css = { 'prettier' },
 		graphql = { 'prettier' },
 		html = { 'prettier' },

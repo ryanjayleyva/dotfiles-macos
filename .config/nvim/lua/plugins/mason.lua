@@ -34,6 +34,7 @@ local servers = {
 
 -- Install non-LSP tools too
 local tools = {
+	'clang-format',
 	'codelldb',
 	'delve',
 	'js-debug-adapter',
