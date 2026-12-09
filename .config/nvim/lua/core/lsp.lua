@@ -8,6 +8,7 @@ vim.lsp.config('*', {
 vim.lsp.enable({
 	'astro',
 	'bashls',
+	'clangd',
 	'cssls',
 	'dockerls',
 	'emmet_language_server',

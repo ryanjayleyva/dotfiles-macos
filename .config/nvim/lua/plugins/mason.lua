@@ -8,6 +8,7 @@ vim.pack.add({
 local servers = {
 	astro = 'astro-language-server',
 	bashls = 'bash-language-server',
+	clangd = 'clangd',
 	cssls = 'css-lsp',
 	dockerls = 'dockerfile-language-server',
 	emmet_language_server = 'emmet-language-server',
