@@ -25,6 +25,32 @@ dap.adapters.go = {
 	},
 }
 
+dap.adapters.codelldb = {
+	type = 'server',
+	port = '${port}',
+	executable = {
+		command = 'codelldb',
+		args = { '--port', '${port}' },
+	},
+}
+
+local c_configs = {
+	{
+		type = 'codelldb',
+		request = 'launch',
+		name = 'Debug Executable',
+		-- Prompt for the binary because C projects have no standard output path
+		program = function()
+			return vim.fn.input('Executable: ', vim.fn.getcwd() .. '/', 'file')
+		end,
+		cwd = '${workspaceFolder}',
+		stopOnEntry = false,
+	},
+}
+
+dap.configurations.c = c_configs
+dap.configurations.cpp = c_configs
+
 dap.configurations.go = {
 	{
 		type = 'go',
