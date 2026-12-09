@@ -64,10 +64,6 @@
       "rev": "65b2be63c3de00e6f15c05388ebdc8d603dbd727",
       "src": "https://github.com/fredrikaverpil/neotest-golang"
     },
-    "neotest-playwright": {
-      "rev": "6266945039dac27a354de33d2f2a66e75485d5e9",
-      "src": "https://github.com/thenbe/neotest-playwright"
-    },
     "neotest-vitest": {
       "rev": "b0c265743c877058068dbc40d104ea5d40e6b257",
       "src": "https://github.com/marilari88/neotest-vitest"
