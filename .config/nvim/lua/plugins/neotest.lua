@@ -1,6 +1,7 @@
 vim.pack.add({
 	{ src = 'https://github.com/nvim-neotest/neotest' },
 	{ src = 'https://github.com/marilari88/neotest-vitest' },
+	{ src = 'https://github.com/thenbe/neotest-playwright' },
 	{ src = 'https://github.com/fredrikaverpil/neotest-golang' },
 })
 
@@ -9,6 +10,14 @@ local neotest = require('neotest')
 neotest.setup({
 	adapters = {
 		require('neotest-vitest'),
+		require('neotest-playwright').adapter({
+			options = {
+				-- Keep the selected projects across sessions
+				persist_project_selection = true,
+				-- List tests with the playwright cli because attachments and projects need it
+				enable_dynamic_test_discovery = true,
+			},
+		}),
 		require('rustaceanvim.neotest'),
 		require('neotest-golang')({
 			dap_mode = 'manual',
