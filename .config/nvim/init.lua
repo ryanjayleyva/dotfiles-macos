@@ -21,6 +21,7 @@ require('plugins.nvim-cmp')
 require('plugins.kulala')
 require('plugins.vim-dadbod') -- Load after nvim-cmp because its config extends cmp
 require('plugins.nvim-dap')
+require('plugins.nvim-dap-virtual-text') -- Load after nvim-dap because it hooks the dap listeners
 require('plugins.rustaceanvim') -- Load before neotest because its adapter requires rustaceanvim
 require('plugins.neotest')
 require('core.lsp')
