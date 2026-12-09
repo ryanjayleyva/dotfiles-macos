@@ -29,6 +29,10 @@ neotest.setup({
 			},
 		}),
 	},
+	-- Register the consumer because it adds neotest.playwright.attachment
+	consumers = {
+		playwright = require('neotest-playwright.consumers').consumers,
+	},
 	output = {
 		open_on_run = 'always',
 	},
@@ -80,3 +84,8 @@ vim.keymap.set(
 	'<Cmd>NeotestPlaywrightPreset<CR>',
 	{ desc = 'Select Playwright preset' }
 )
+
+-- Use v because ta is taken by attaching to a test run
+vim.keymap.set('n', '<leader>tv', function()
+	neotest.playwright.attachment()
+end, { desc = 'View Playwright attachment' })
