@@ -40,5 +40,8 @@ vim.opt.wildmode = 'longest:full,full'
 vim.opt.swapfile = false
 vim.opt.shortmess:append('WI')
 
+-- Treat .h files as C because Neovim defaults them to C++
+vim.g.c_syntax_for_h = 1
+
 -- Set colors
 vim.opt.termguicolors = true
