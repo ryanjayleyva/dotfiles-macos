@@ -1,6 +1,7 @@
 vim.pack.add({
 	{ src = 'https://github.com/nvim-neotest/neotest' },
 	{ src = 'https://github.com/marilari88/neotest-vitest' },
+	{ src = 'https://github.com/thenbe/neotest-playwright' },
 	{ src = 'https://github.com/fredrikaverpil/neotest-golang' },
 })
 
@@ -9,6 +10,14 @@ local neotest = require('neotest')
 neotest.setup({
 	adapters = {
 		require('neotest-vitest'),
+		require('neotest-playwright').adapter({
+			options = {
+				-- Keep the selected projects across sessions
+				persist_project_selection = true,
+				-- List tests with the playwright cli because attachments and projects need it
+				enable_dynamic_test_discovery = true,
+			},
+		}),
 		require('rustaceanvim.neotest'),
 		require('neotest-golang')({
 			dap_mode = 'manual',
@@ -19,6 +28,10 @@ neotest.setup({
 				mode = 'test',
 			},
 		}),
+	},
+	-- Register the consumer because it adds neotest.playwright.attachment
+	consumers = {
+		playwright = require('neotest-playwright.consumers').consumers,
 	},
 	output = {
 		open_on_run = 'always',
@@ -57,3 +70,22 @@ end, { desc = 'Run tests in file' })
 vim.keymap.set('n', '<leader>td', function()
 	neotest.run.run({ strategy = 'dap' })
 end, { desc = 'Debug nearest test' })
+
+-- Playwright
+vim.keymap.set(
+	'n',
+	'<leader>tp',
+	'<Cmd>NeotestPlaywrightProject<CR>',
+	{ desc = 'Select Playwright projects' }
+)
+vim.keymap.set(
+	'n',
+	'<leader>tP',
+	'<Cmd>NeotestPlaywrightPreset<CR>',
+	{ desc = 'Select Playwright preset' }
+)
+
+-- Use v because ta is taken by attaching to a test run
+vim.keymap.set('n', '<leader>tv', function()
+	neotest.playwright.attachment()
+end, { desc = 'View Playwright attachment' })
