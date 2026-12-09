@@ -5,6 +5,9 @@ vim.pack.add({
 local parsers = {
 	'astro',
 	'bash',
+	'c',
+	'cmake',
+	'cpp',
 	'css',
 	'dockerfile',
 	'go',
@@ -19,6 +22,7 @@ local parsers = {
 	'json5',
 	'lua',
 	'luadoc',
+	'make',
 	'python',
 	'regex',
 	'rust',
@@ -34,6 +38,9 @@ local parsers = {
 vim.api.nvim_create_autocmd('FileType', {
 	pattern = {
 		'astro',
+		'c',
+		'cmake',
+		'cpp',
 		'css',
 		'dockerfile',
 		'go',
@@ -48,6 +55,7 @@ vim.api.nvim_create_autocmd('FileType', {
 		'json5',
 		'jsonc',
 		'lua',
+		'make',
 		'python',
 		'rust',
 		'sh',
