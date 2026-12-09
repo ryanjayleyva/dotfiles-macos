@@ -44,11 +44,6 @@ path=(
   "$HOME/.local/share/nvim/mason/bin"
 )
 
-# Set terminal window title
-function precmd() {
-  print -Pn '\e]0;I use "VIM" btw ;-)\a'
-}
-
 # Initialize completion system with the cached dump because -C skips the scan
 ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 [[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
