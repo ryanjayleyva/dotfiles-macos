@@ -103,8 +103,8 @@ RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
   && groupadd --gid "${USER_GID}" "${USERNAME}" \
   && useradd --uid "${USER_UID}" --gid "${USER_GID}" --create-home --shell /bin/bash "${USERNAME}" \
   && mkdir -p "/workspace" \
-  "/home/${USERNAME}/.config" "/home/${USERNAME}/.local/share" \
-  "/home/${USERNAME}/.local/state" "/home/${USERNAME}/.cache" \
+  "/home/${USERNAME}/.config/nvim" "/home/${USERNAME}/.local/share/nvim" \
+  "/home/${USERNAME}/.local/state/nvim" "/home/${USERNAME}/.cache/nvim" \
   && chown -R "${USER_UID}:${USER_GID}" /workspace "/home/${USERNAME}"
 
 ENV HOME=/home/${USERNAME} \
