@@ -1,0 +1,4 @@
+# Keep the context sent to the daemon minimal and prevents any
+# accidental inclusion of secrets if a COPY is added later.
+*
+!Dockerfile
