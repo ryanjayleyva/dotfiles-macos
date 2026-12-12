@@ -8,10 +8,6 @@ fi
 # Set Homebrew environment statically because shellenv forks a subprocess
 export HOMEBREW_PREFIX="/opt/homebrew"
 
-# Load instant prompt
-P10K_INSTANT_PROMPT="${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-[[ -r "$P10K_INSTANT_PROMPT" ]] && source "$P10K_INSTANT_PROMPT"
-
 # Set environment defaults
 export EDITOR="nvim"
 export VISUAL="nvim"
@@ -20,8 +16,8 @@ export BAT_THEME="ansi"
 
 # Persist shell history
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=10000
-SAVEHIST=10000
+HISTSIZE=1000
+SAVEHIST=1000
 
 # History behavior
 setopt SHARE_HISTORY
@@ -65,15 +61,22 @@ compinit -C -d "$ZSH_CACHE_DIR/zcompdump"
 [[ -f ~/.p10k.zsh ]] &&
   source ~/.p10k.zsh
 
-source ~/.config/zsh/kasumi-eza.zsh
-source ~/.config/zsh/kasumi-p10k.zsh
-source ~/.config/zsh/kasumi-syntax.zsh
-
 [[ -f "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] &&
   source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # Register aliases
 alias vim="nvim"
+
+# Neovim in a container (image built from ~/dotfiles-macos/docker/nvim).
+# Requires: colima start && docker buildx build --load -t nvim-dev ~/dotfiles-macos/docker/nvim
+vvim() {
+  docker run --rm -it \
+    -v "$PWD":/workspace \
+    -v "$HOME/.config/nvim":/home/nvim/.config/nvim \
+    -v nvim-data:/home/nvim/.local/share/nvim \
+    -v nvim-state:/home/nvim/.local/state/nvim \
+    nvim-dev "$@"
+}
 
 if (( $+commands[eza] )); then
   alias ll='eza --long --all --git --icons --time-style=iso --group --classify=auto'
