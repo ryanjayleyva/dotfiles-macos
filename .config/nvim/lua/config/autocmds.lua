@@ -52,6 +52,7 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd('TextYankPost', {
 	group = group,
 	callback = function()
+		-- Neovim 0.13 release notes, vim.hl.hl_op() replaces vim.hl.on_yank()
 		vim.hl.on_yank()
 	end,
 })
