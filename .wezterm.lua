@@ -12,7 +12,7 @@ local show_workspace_switcher = wezterm.action_callback(function(window, pane)
 
 	for _, workspace_name in ipairs(workspace_names) do
 		local is_current = workspace_name == current_workspace
-		local text_color = is_current and "#dbaeaf" or "#9cbeba"
+		local text_color = is_current and "#FFFF60" or "#40FFFF"
 
 		table.insert(choices, {
 			id = workspace_name,
@@ -30,7 +30,7 @@ local show_workspace_switcher = wezterm.action_callback(function(window, pane)
 			description = "Enter = switch, / = filter, Esc = cancel",
 			fuzzy = true,
 			fuzzy_description = wezterm.format({
-				{ Foreground = { Color = "#75a894" } },
+				{ Foreground = { Color = "#80A0FF" } },
 				{ Attribute = { Intensity = "Bold" } },
 				{ Text = "RJ Leyva Dev Workspaces: " },
 			}),
@@ -59,44 +59,44 @@ local config = {
 	},
 
 	colors = {
-		foreground = "#d3cdca",
-		background = "#181818",
+		foreground = "#FFFFFF",
+		background = "#000000",
 
-		cursor_bg = "#d7bebd",
-		cursor_fg = "#181818",
-		cursor_border = "#d7bebd",
-		compose_cursor = "#caa2ca",
+		cursor_bg = "#FFFFFF",
+		cursor_fg = "#000000",
+		cursor_border = "#FFFFFF",
+		compose_cursor = "#FF80FF",
 
-		selection_fg = "#d3cdca",
-		selection_bg = "#2c2c2c",
+		selection_fg = "#FFFFFF",
+		selection_bg = "#404040",
 
-		scrollbar_thumb = "#2c2c2c",
-		split = "#181818",
+		scrollbar_thumb = "#606060",
+		split = "#404040",
 
 		ansi = {
-			"#040406",
-			"#dbaeaf",
-			"#babca7",
-			"#dcb2ac",
-			"#9cbeba",
-			"#ccb6bf",
-			"#75a894",
-			"#818783",
+			"#000000", -- Black
+			"#FFA0A0", -- Red
+			"#60FF60", -- Green
+			"#FFFF60", -- Yellow
+			"#80A0FF", -- Blue
+			"#FF80FF", -- Magenta
+			"#40FFFF", -- Cyan
+			"#C0C0C0", -- White
 		},
 
 		brights = {
-			"#1e1d24",
-			"#d7bebd",
-			"#dbd4c9",
-			"#dbbfaf",
-			"#b3c2c9",
-			"#cac1c7",
-			"#b5c4b8",
-			"#d3cdca",
+			"#606060", -- Bright Black
+			"#FFA500", -- Orange
+			"#60FF60", -- Bright Green
+			"#FFFF80", -- Bright Yellow
+			"#80A0FF", -- Bright Blue
+			"#FF80FF", -- Bright Magenta
+			"#40FFFF", -- Bright Cyan
+			"#FFFFFF", -- Bright White
 		},
 	},
 
-	-- Set leader to Ctrl-b
+	-- Set leader to Ctrl-a
 	leader = {
 		key = "a",
 		mods = "CTRL",
@@ -104,10 +104,11 @@ local config = {
 	},
 
 	keys = {
+		-- Press the leader twice to send a literal Ctrl-a
 		{
 			key = "a",
 			mods = "LEADER|CTRL",
-			action = act.SendKey({ key = "b", mods = "CTRL" }),
+			action = act.SendKey({ key = "a", mods = "CTRL" }),
 		},
 
 		-- Split panes
