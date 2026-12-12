@@ -1,4 +1,5 @@
 require('config.options')
+require('config.colorscheme')
 require('config.keymaps')
 require('config.autocmds') -- Load before conform because the save fixes must run before formatting
 require('plugins.mason')
