@@ -12,30 +12,56 @@ hide_tab_bar_when_single_tab = true
 copy_on_select = false
 sidebar_start_collapsed = true
 sidebar_width = 25
+mouse_capture = false
 
 [ui.sound]
 enabled = false
 
 [keys]
-prefix = "Ctrl+b"
+# tmux-style keybindings (Ctrl-b prefix, h/j/k/l)
+prefix = "ctrl+b"
 
-# Rebind prefix+1..9 to workspaces because I rarely open new tabs
-# Switch tabs with prefix+n and prefix+p instead
-switch_workspace = "prefix+1..9"
+# Misc
+help = "prefix+?"
+reload_config = "prefix+shift+r"
+detach = "prefix+d"
+settings = "prefix+shift+s"
+open_notification_target = "prefix+shift+o"
+copy_mode = "prefix+["
 
 # Tabs
 new_tab = "prefix+c"
+rename_tab = "prefix+,"
+close_tab = "prefix+&"
 next_tab = "prefix+n"
 previous_tab = "prefix+p"
+switch_tab = "prefix+1..9"
 
-# Splits and panes
-split_vertical = "prefix+%"
+# Workspaces
+goto = "prefix+w"
+workspace_picker = "prefix+s"
+rename_workspace = "prefix+$"
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
+
+# Panes
 split_horizontal = "prefix+\""
+split_vertical = "prefix+%"
+close_pane = "prefix+x"
+zoom = "prefix+z"
+cycle_pane_next = "prefix+o"
+cycle_pane_previous = []
+last_pane = "prefix+;"
+swap_pane_up = "prefix+{"
+swap_pane_down = "prefix+}"
+swap_pane_left = []
+swap_pane_right = []
 
+# Focus panes
 focus_pane_left = "prefix+h"
 focus_pane_down = "prefix+j"
 focus_pane_up = "prefix+k"
 focus_pane_right = "prefix+l"
 
-# Maximize/Minimize pane
-zoom = "prefix+z"
+# Resize panes (prefix+r, then h/j/k/l)
+resize_mode = "prefix+r"
