@@ -55,7 +55,7 @@ local config = {
 
 	inactive_pane_hsb = {
 		saturation = 1.0,
-		brightness = 1.0,
+		brightness = 0.7,
 	},
 
 	colors = {
@@ -96,7 +96,7 @@ local config = {
 		},
 	},
 
-	-- Set leader to Ctrl-a
+	-- tmux-style keybindings (Ctrl-a leader, h/j/k/l instead of arrows)
 	leader = {
 		key = "a",
 		mods = "CTRL",
@@ -172,8 +172,8 @@ local config = {
 
 		-- Create workspace
 		{
-			key = ":",
-			mods = "LEADER",
+			key = "N",
+			mods = "LEADER|SHIFT",
 			action = act.PromptInputLine({
 				description = "New workspace name",
 				action = wezterm.action_callback(function(window, pane, new_workspace_name)
@@ -210,6 +210,38 @@ local config = {
 				end),
 			}),
 		},
+
+		-- Misc
+		{ key = ":", mods = "LEADER", action = act.ActivateCommandPalette },
+		{ key = "[", mods = "LEADER", action = act.ActivateCopyMode },
+		{ key = "w", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|TABS|WORKSPACES" }) },
+
+		-- Tabs
+		{ key = "c", mods = "LEADER", action = act.SpawnTab("CurrentPaneDomain") },
+		{
+			key = ",",
+			mods = "LEADER",
+			action = act.PromptInputLine({
+				description = "Rename tab",
+				action = wezterm.action_callback(function(window, _, new_tab_title)
+					if new_tab_title and new_tab_title ~= "" then
+						window:active_tab():set_title(new_tab_title)
+					end
+				end),
+			}),
+		},
+		{ key = "&", mods = "LEADER", action = act.CloseCurrentTab({ confirm = true }) },
+		{ key = "n", mods = "LEADER", action = act.ActivateTabRelative(1) },
+		{ key = "p", mods = "LEADER", action = act.ActivateTabRelative(-1) },
+
+		-- Switch workspaces
+		{ key = "(", mods = "LEADER", action = act.SwitchWorkspaceRelative(-1) },
+		{ key = ")", mods = "LEADER", action = act.SwitchWorkspaceRelative(1) },
+
+		-- Panes
+		{ key = "o", mods = "LEADER", action = act.ActivatePaneDirection("Next") },
+		{ key = "{", mods = "LEADER", action = act.RotatePanes("CounterClockwise") },
+		{ key = "}", mods = "LEADER", action = act.RotatePanes("Clockwise") },
 	},
 
 	key_tables = {
@@ -225,14 +257,12 @@ local config = {
 	},
 }
 
--- Bind numbered workspaces 0-9
-for workspace_number = 0, 9 do
-	local workspace_name = tostring(workspace_number)
-
+-- Jump to tab 1-9
+for tab_number = 1, 9 do
 	table.insert(config.keys, {
-		key = workspace_name,
+		key = tostring(tab_number),
 		mods = "LEADER",
-		action = act.SwitchToWorkspace({ name = workspace_name }),
+		action = act.ActivateTab(tab_number - 1),
 	})
 end
 
