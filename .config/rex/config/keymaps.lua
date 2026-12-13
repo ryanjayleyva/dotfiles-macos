@@ -16,12 +16,24 @@ end
 -- Send literal ctrl+b to the pane
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
 
--- Misc
-rex.bind("ctrl+b>shift+r", "client.config.reload")
-rex.bind("ctrl+b>shift+;", "client.palette.toggle")
-rex.bind("ctrl+b>[", "pane.copy_mode.enter")
-rex.bind("ctrl+b>w", "pane.go_to")
-rex.bind("ctrl+b>b", "client.sidebar.toggle")
+-- Windows
+rex.bind("ctrl+b>shift+w", "client.window.new")
+rex.bind("ctrl+b>shift+x", "client.window.close")
+rex.bind("ctrl+b>shift+f", "client.window.fullscreen.toggle")
+rex.bind("ctrl+b>shift+m", "client.tab.move_to_new_window")
+
+-- Sessions
+rex.bind("ctrl+b>s", "session.switch")
+rex.bind("ctrl+b>shift+4", "session.rename")
+rex.bind("ctrl+b>shift+9", "session.previous")
+rex.bind("ctrl+b>shift+0", "session.next")
+rex.bind("ctrl+b>shift+n", "session.new")
+rex.bind("ctrl+b>shift+d", "session.close")
+
+-- Collapse / Expand sessions
+rex.bind("ctrl+b>ctrl+c", "session.collapse")
+rex.bind("ctrl+b>ctrl+o", "session.collapse_others")
+rex.bind("ctrl+b>ctrl+e", "session.expand")
 
 -- Tabs
 rex.bind("ctrl+b>c", "client.tab.new")
@@ -32,20 +44,6 @@ rex.bind("ctrl+b>p", "client.tab.previous")
 for tab_number = 1, 9 do
 	rex.bind("ctrl+b>" .. tab_number, "client.tab.goto", { index = tab_number })
 end
-
--- Sessions
-rex.bind("ctrl+b>s", "session.switch")
-rex.bind("ctrl+b>shift+4", "session.rename")
-rex.bind("ctrl+b>shift+9", "session.previous")
-rex.bind("ctrl+b>shift+0", "session.next")
-rex.bind("ctrl+b>shift+n", "session.new")
-rex.bind("ctrl+b>shift+d", "session.close")
-
--- Windows
-rex.bind("ctrl+b>shift+w", "client.window.new")
-rex.bind("ctrl+b>shift+x", "client.window.close")
-rex.bind("ctrl+b>shift+f", "client.window.fullscreen.toggle")
-rex.bind("ctrl+b>shift+m", "client.tab.move_to_new_window")
 
 -- Panes
 rex.bind("ctrl+b>shift+5", "pane.split", { direction = "right" })
@@ -69,6 +67,13 @@ rex.bind("resize/h", "pane.resize", { direction = "left" })
 rex.bind("resize/l", "pane.resize", { direction = "right" })
 rex.bind("resize/k", "pane.resize", { direction = "up" })
 rex.bind("resize/j", "pane.resize", { direction = "down" })
+
+-- Misc
+rex.bind("ctrl+b>shift+r", "client.config.reload")
+rex.bind("ctrl+b>shift+;", "client.palette.toggle")
+rex.bind("ctrl+b>[", "pane.copy_mode.enter")
+rex.bind("ctrl+b>w", "pane.go_to")
+rex.bind("ctrl+b>b", "client.sidebar.toggle")
 
 -- Rex Agent Launcher (https://github.com/ryanjayleyva/rex-agent-launcher)
 rex.bind("ctrl+b>shift+u", "launch_agent")
