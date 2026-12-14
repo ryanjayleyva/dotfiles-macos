@@ -17,7 +17,7 @@ require('http_client').setup({
 		detailed_metrics = true,
 	},
 
-	-- Default keybindings (can be customized)
+	-- Use <leader>z to avoid gitsigns conflicts
 	keybindings = {
 		select_env_file = '<leader>zf',
 		set_env = '<leader>ze',
