@@ -24,6 +24,8 @@ contributors.
 
 ### Terminal
 
+- [WezTerm](https://wezterm.org/)
+- [Rex](https://www.superlogical.com/rex/docs/automate/cli)
 - [tmux](https://github.com/tmux/tmux)
 - [herdr](https://herdr.dev)
 
