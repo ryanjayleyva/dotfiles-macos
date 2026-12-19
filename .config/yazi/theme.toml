@@ -25,30 +25,30 @@ overall = {}
 # : Manager {{{
 
 [mgr]
-cwd = { fg = "cyan" }
+cwd = { fg = "#40FFFF" }
 
 # Find
-find_keyword = { fg = "yellow", bold = true, italic = true, underline = true }
-find_position = { fg = "magenta", bg = "reset", bold = true, italic = true }
+find_keyword = { fg = "#FFFF60", bold = true, italic = true, underline = true }
+find_position = { fg = "#FF80FF", bg = "reset", bold = true, italic = true }
 
 # Symlink
 symlink_target = { italic = true }
 
 # Marker
-marker_copied = { fg = "lightgreen", bg = "lightgreen" }
-marker_cut = { fg = "lightred", bg = "lightred" }
-marker_marked = { fg = "lightcyan", bg = "lightcyan" }
-marker_selected = { fg = "lightyellow", bg = "lightyellow" }
+marker_copied = { fg = "#60FF60", bg = "#60FF60" }
+marker_cut = { fg = "#FFA500", bg = "#FFA500" }
+marker_marked = { fg = "#40FFFF", bg = "#40FFFF" }
+marker_selected = { fg = "#FFFF80", bg = "#FFFF80" }
 marker_symbol = "│"
 
 # Count
-count_copied = { fg = "white", bg = "green" }
-count_cut = { fg = "white", bg = "red" }
-count_selected = { fg = "black", bg = "yellow" }
+count_copied = { fg = "#FFFFFF", bg = "#60FF60" }
+count_cut = { fg = "#FFFFFF", bg = "#FFA0A0" }
+count_selected = { fg = "#000000", bg = "#FFFF60" }
 
 # Border
 border_symbol = "│"
-border_style = { fg = "gray" }
+border_style = { fg = "#C0C0C0" }
 
 # Highlighting
 syntect_theme = ""
@@ -58,8 +58,8 @@ syntect_theme = ""
 # : Tabs {{{
 
 [tabs]
-active = { bg = "blue", bold = true }
-inactive = { fg = "blue", bg = "gray" }
+active = { bg = "#80A0FF", bold = true }
+inactive = { fg = "#80A0FF", bg = "#C0C0C0" }
 
 # Separator
 sep_inner = { open = "", close = "" }
@@ -70,16 +70,16 @@ sep_outer = { open = "", close = "" }
 # : Mode {{{
 
 [mode]
-normal_main = { bg = "blue", bold = true }
-normal_alt = { fg = "blue", bg = "gray" }
+normal_main = { bg = "#80A0FF", bold = true }
+normal_alt = { fg = "#80A0FF", bg = "#C0C0C0" }
 
 # Select mode
-select_main = { bg = "red", bold = true }
-select_alt = { fg = "red", bg = "gray" }
+select_main = { bg = "#FFA0A0", bold = true }
+select_alt = { fg = "#FFA0A0", bg = "#C0C0C0" }
 
 # Unset mode
-unset_main = { bg = "red", bold = true }
-unset_alt = { fg = "red", bg = "gray" }
+unset_main = { bg = "#FFA0A0", bold = true }
+unset_alt = { fg = "#FFA0A0", bg = "#C0C0C0" }
 
 # : }}}
 
@@ -101,38 +101,38 @@ sep_left = { open = "", close = "" }
 sep_right = { open = "", close = "" }
 
 # Permissions
-perm_sep = { fg = "darkgray" }
-perm_type = { fg = "green" }
-perm_read = { fg = "yellow" }
-perm_write = { fg = "red" }
-perm_exec = { fg = "cyan" }
+perm_sep = { fg = "#606060" }
+perm_type = { fg = "#60FF60" }
+perm_read = { fg = "#FFFF60" }
+perm_write = { fg = "#FFA0A0" }
+perm_exec = { fg = "#40FFFF" }
 
 # Progress
 progress_label = { bold = true }
-progress_normal = { fg = "green", bg = "black" }
-progress_error = { fg = "yellow", bg = "red" }
+progress_normal = { fg = "#60FF60", bg = "#000000" }
+progress_error = { fg = "#FFFF60", bg = "#FFA0A0" }
 
 # : }}}
 
 # : Which {{{
 
 [which]
-border = { fg = "blue" }
+border = { fg = "#80A0FF" }
 cols = 3
 mask = {}
-cand = { fg = "lightcyan" }
-rest = { fg = "darkgray" }
-desc = { fg = "lightmagenta" }
+cand = { fg = "#40FFFF" }
+rest = { fg = "#606060" }
+desc = { fg = "#FF80FF" }
 separator = "  "
-separator_style = { fg = "darkgray" }
+separator_style = { fg = "#606060" }
 
 # : }}}
 
 # : Confirmation {{{
 
 [confirm]
-border = { fg = "blue" }
-title = { fg = "blue" }
+border = { fg = "#80A0FF" }
+title = { fg = "#80A0FF" }
 body = {}
 list = {}
 btn_yes = { reversed = true }
@@ -144,21 +144,21 @@ btn_labels = ["  [Y]es  ", "  (N)o  "]
 # : Spotter {{{
 
 [spot]
-border = { fg = "blue" }
-title = { fg = "blue" }
+border = { fg = "#80A0FF" }
+title = { fg = "#80A0FF" }
 
 # Table
-tbl_col = { fg = "blue" }
-tbl_cell = { fg = "yellow", reversed = true }
+tbl_col = { fg = "#80A0FF" }
+tbl_cell = { fg = "#FFFF60", reversed = true }
 
 # : }}}
 
 # : Notification {{{
 
 [notify]
-title_info = { fg = "green" }
-title_warn = { fg = "yellow" }
-title_error = { fg = "red" }
+title_info = { fg = "#60FF60" }
+title_warn = { fg = "#FFFF60" }
+title_error = { fg = "#FFA0A0" }
 
 # Icons
 icon_info = ""
@@ -170,8 +170,8 @@ icon_error = ""
 # : Picker {{{
 
 [pick]
-border = { fg = "blue" }
-active = { fg = "magenta", bold = true }
+border = { fg = "#80A0FF" }
+active = { fg = "#FF80FF", bold = true }
 inactive = {}
 
 # : }}}
@@ -179,7 +179,7 @@ inactive = {}
 # : Input {{{
 
 [input]
-border = { fg = "blue" }
+border = { fg = "#80A0FF" }
 title = {}
 value = {}
 selected = { reversed = true }
@@ -189,7 +189,7 @@ selected = { reversed = true }
 # : Completion {{{
 
 [cmp]
-border = { fg = "blue" }
+border = { fg = "#80A0FF" }
 active = { reversed = true }
 inactive = {}
 
@@ -203,17 +203,17 @@ icon_command = ""
 # : Task manager {{{
 
 [tasks]
-border = { fg = "blue" }
+border = { fg = "#80A0FF" }
 title = {}
-hovered = { fg = "magenta", bold = true }
+hovered = { fg = "#FF80FF", bold = true }
 
 # : }}}
 
 # : Help menu {{{
 
 [help]
-border = { fg = "blue" }
-chord = { fg = "cyan" }
+border = { fg = "#80A0FF" }
+chord = { fg = "#40FFFF" }
 action = {}
 hovered = { reversed = true, bold = true }
 
@@ -224,23 +224,23 @@ hovered = { reversed = true, bold = true }
 [filetype]
 rules = [
   # Image
-  { mime = "**/image/*", fg = "yellow" },
+  { mime = "**/image/*", fg = "#FFFF60" },
   # Media
-  { mime = "**/{audio,video}/*", fg = "magenta" },
+  { mime = "**/{audio,video}/*", fg = "#FF80FF" },
   # Archive
-  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "red" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#FFA0A0" },
   # Document
-  { mime = "**/application/{pdf,doc,rtf}", fg = "cyan" },
+  { mime = "**/application/{pdf,doc,rtf}", fg = "#40FFFF" },
   # Virtual file system
-  { mime = "vfs/{absent,stale}", fg = "gray" },
+  { mime = "vfs/{absent,stale}", fg = "#C0C0C0" },
   # Special file
-  { url = "*", is = "orphan", bg = "red" },
-  { url = "*", is = "exec", fg = "green" },
+  { url = "*", is = "orphan", bg = "#FFA0A0" },
+  { url = "*", is = "exec", fg = "#60FF60" },
   # Dummy file
-  { url = "*", is = "dummy", bg = "red" },
-  { url = "*/", is = "dummy", bg = "red" },
+  { url = "*", is = "dummy", bg = "#FFA0A0" },
+  { url = "*/", is = "dummy", bg = "#FFA0A0" },
   # Fallback
-  { url = "*/", fg = "blue" }
+  { url = "*/", fg = "#80A0FF" }
 ]
 
 # : }}}
