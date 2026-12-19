@@ -43,6 +43,11 @@ description = "Internal hostname (.local, .internal, .corp, .lan, .intranet, .ho
 regex = '''\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:local|internal|corp|lan|intranet|home\.arpa)\b'''
 tags = ["privacy", "network"]
 
+[rules.allowlist]
+regexTarget = "match"
+# Allow these because they are a yazi plugin and a tmux filename, not hosts
+regexes = ['''^(?:mime|tmux\.conf)\.local$''']
+
 [[rules]]
 id = "credentials-in-url"
 description = "URL with embedded user:password credentials"
