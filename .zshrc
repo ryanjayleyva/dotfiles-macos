@@ -78,6 +78,15 @@ vvim() {
     nvim-dev "$@"
 }
 
+# Yazi
+function y() {
+	local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+	command rm -f -- "$tmp"
+}
+
 if (( $+commands[eza] )); then
   alias ll='eza --long --all --git --icons --time-style=iso --group --classify=auto'
   alias tree='eza --all --tree --icons --ignore-glob="node_modules|.git|.jj|target"'
