@@ -49,9 +49,10 @@ local config = {
 	enable_tab_bar = false,
 	font_size = 18,
 	font = wezterm.font_with_fallback({ "CaskaydiaMono Nerd Font" }),
-	window_background_opacity = 1,
+	macos_window_background_blur = 20,
+	window_background_opacity = 0.8,
 	window_decorations = "RESIZE",
-	scrollback_lines = 10000,
+	scrollback_lines = 1000,
 
 	inactive_pane_hsb = {
 		saturation = 1.0,
