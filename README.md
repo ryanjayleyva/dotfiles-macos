@@ -1,6 +1,6 @@
 # dotfiles-macos
 
-![Dotfiles Preview](assets/dotfiles-preview.webp)
+![Dotfiles Preview](assets/dotfiles-preview.png)
 
 Personal macOS dotfiles managed with
 [GNU Stow](https://www.gnu.org/software/stow/).
