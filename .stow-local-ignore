@@ -10,6 +10,7 @@
 ^/docker
 ^/\.github
 ^/\.gitleaks\.toml
+^/\.gitleaksignore
 ^/\.ruff_cache
 ^/\.pre-commit-config\.yaml
 ^/\.pi/agent/mcp-.*\.json
