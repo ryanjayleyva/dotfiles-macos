@@ -38,12 +38,17 @@ check_platform() {
 }
 
 install_homebrew() {
+  local installer shellenv
+
+  # Assign before use so a failed download or brew call stops the script
   if [[ ! -x /opt/homebrew/bin/brew ]]; then
+    installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     # Read sudo input from the terminal when piped into bash
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
+    /bin/bash -c "$installer" </dev/tty
   fi
 
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+  shellenv="$(/opt/homebrew/bin/brew shellenv)"
+  eval "$shellenv"
 }
 
 clone_dotfiles() {
