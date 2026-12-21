@@ -64,6 +64,19 @@ clone_dotfiles() {
   git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
 }
 
+verify_checkout() {
+  local file commit
+
+  for file in Brewfile .stow-local-ignore .config/mise/config.toml .config/mise/mise.lock; do
+    if [[ ! -f "$DOTFILES_DIR/$file" ]]; then
+      die "$DOTFILES_DIR is missing $file."
+    fi
+  done
+
+  commit="$(git -C "$DOTFILES_DIR" rev-parse --short HEAD)"
+  printf 'Installing from %s at commit %s\n' "$DOTFILES_DIR" "$commit"
+}
+
 trust_qmk() {
   local tap
 
@@ -122,6 +135,7 @@ main() {
     check_platform \
     install_homebrew \
     clone_dotfiles \
+    verify_checkout \
     trust_qmk \
     install_brewfile \
     install_uv \
