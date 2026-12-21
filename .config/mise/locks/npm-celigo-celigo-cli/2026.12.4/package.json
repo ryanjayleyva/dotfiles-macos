@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@celigo/celigo-cli": "2026.12.4"
+  }
+}

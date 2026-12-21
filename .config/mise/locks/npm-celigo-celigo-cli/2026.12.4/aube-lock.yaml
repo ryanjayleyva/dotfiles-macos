@@ -1,0 +1,53 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@celigo/celigo-cli':
+        specifier: 2026.12.4
+        version: 2026.12.4
+
+packages:
+
+  '@celigo/celigo-cli@2026.12.4':
+    resolution: {integrity: sha512-7pcMwuUtFjCX8fQ5zMUBAlLiY4Tt3WEX3chNCgnhvAUBrAfU8BQwpyQhU3bxaQ4goL8noTCcb4vLkWTWzMbK2w==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
+
+  '@vercel/detect-agent@2.0.0':
+    resolution: {integrity: sha512-ekW8fOwyeW9YUiShp8Cb7puriW36zqphNjSLaKgX1+tEG0zRHXu1qXDoyXZxiO4eoQuGtUFMXjANSxT7ZJAh/w==}
+    engines: {node: '>= 22'}
+
+  chalk@6.0.1:
+    resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
+    engines: {node: '>=22'}
+
+  commander@15.0.0:
+    resolution: {integrity: sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg==}
+    engines: {node: '>=22.12.0'}
+
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
+    engines: {node: '>=20.18.1'}
+
+snapshots:
+
+  '@celigo/celigo-cli@2026.12.4':
+    dependencies:
+      '@vercel/detect-agent': 2.0.0
+      chalk: 6.0.1
+      commander: 15.0.0
+      undici: 7.30.5
+
+  '@vercel/detect-agent@2.0.0': {}
+
+  chalk@6.0.1: {}
+
+  commander@15.0.0: {}
+
+  undici@7.30.5: {}
