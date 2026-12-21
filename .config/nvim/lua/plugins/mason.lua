@@ -3,51 +3,16 @@ vim.pack.add({
 	{ src = 'https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim' },
 })
 
--- Map each lsp/*.lua name to its Mason package
--- Keep in sync with the enabled servers in core/lsp.lua
-local servers = {
-	astro = 'astro-language-server',
-	bashls = 'bash-language-server',
-	clangd = 'clangd',
-	cssls = 'css-lsp',
-	dockerls = 'dockerfile-language-server',
-	emmet_language_server = 'emmet-language-server',
-	eslint = 'eslint-lsp',
-	gopls = 'gopls',
-	graphql = 'graphql-language-service-cli',
-	html = 'html-lsp',
-	jsonls = 'json-lsp',
-	lua_ls = 'lua-language-server',
-	marksman = 'marksman',
-	postgres_lsp = 'postgres-language-server',
-	pyright = 'pyright',
-	ruff = 'ruff',
-	-- Skip enabling in core/lsp.lua because rustaceanvim starts it with these settings
-	['rust-analyzer'] = 'rust-analyzer',
-	svelte = 'svelte-language-server',
-	tailwindcss = 'tailwindcss-language-server',
-	templ = 'templ',
-	tombi = 'tombi',
-	vtsls = 'vtsls',
-	yamlls = 'yaml-language-server',
-}
-
--- Install non-LSP tools too
+-- LSPs, formatters and dlv come from mise (~/.config/mise/config.toml)
 local tools = {
-	'clang-format',
-	'codelldb',
-	'delve',
-	'js-debug-adapter',
-	'prettier',
-	'shfmt',
-	'stylua',
+	'codelldb', -- vsix archive with a custom launcher
+	'js-debug-adapter', -- tarball run through a Node wrapper
 }
 
-local ensure_installed = vim.list_extend(vim.tbl_values(servers), tools)
-
-require('mason').setup()
+-- Append so mise and Homebrew win over Mason copies of the same executable
+require('mason').setup({ PATH = 'append' })
 
 require('mason-tool-installer').setup({
-	ensure_installed = ensure_installed,
+	ensure_installed = tools,
 	run_on_start = true,
 })
