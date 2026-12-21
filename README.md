@@ -21,6 +21,18 @@ contributors.
 ### Dotfiles
 
 - [GNU Stow](https://www.gnu.org/software/stow/)
+- [Homebrew](https://brew.sh)
+- [mise](https://mise.jdx.dev)
+- [uv](https://docs.astral.sh/uv/)
+
+### Shell
+
+- [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
+- [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) and
+  [zsh-syntax-highlighting](
+    https://github.com/zsh-users/zsh-syntax-highlighting)
+- [zoxide](https://github.com/ajeetdsouza/zoxide)
+- [eza](https://github.com/eza-community/eza)
 
 ### Terminal
 
@@ -28,6 +40,45 @@ contributors.
 - [Rex](https://www.superlogical.com/rex/docs/automate/cli)
 - [tmux](https://github.com/tmux/tmux)
 - [herdr](https://herdr.dev)
+
+### File manager
+
+- [Yazi](https://github.com/sxyazi/yazi)
+
+### Window management
+
+- [yabai](https://github.com/asmvik/yabai)
+- [skhd](https://github.com/asmvik/skhd)
+
+### Coding agent
+
+- [pi](https://pi.dev)
+
+### Git and security
+
+- [GitHub CLI](https://cli.github.com)
+- [delta](https://github.com/dandavison/delta)
+- [gitleaks](https://github.com/gitleaks/gitleaks)
+- [pre-commit](https://pre-commit.com)
+
+### CLI utilities
+
+- [bat](https://github.com/sharkdp/bat)
+- [fd](https://github.com/sharkdp/fd)
+- [ripgrep](https://github.com/BurntSushi/ripgrep)
+- [fzf](https://github.com/junegunn/fzf)
+- [jq](https://github.com/jqlang/jq) and [yq](https://github.com/mikefarah/yq)
+- [fastfetch](https://github.com/fastfetch-cli/fastfetch)
+
+### Containers
+
+- [Colima](https://github.com/abiosoft/colima)
+- [Docker](https://www.docker.com)
+
+### Fonts and firmware
+
+- [Nerd Fonts](https://www.nerdfonts.com)
+- [QMK](https://qmk.fm)
 
 ### Editor
 
@@ -77,16 +128,19 @@ contributors.
 ### Debugging and tests
 
 - [nvim-dap](https://github.com/mfussenegger/nvim-dap),
-  [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui) and
+  [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui),
+  [nvim-dap-virtual-text](
+    https://github.com/theHamsta/nvim-dap-virtual-text) and
   [nvim-nio](https://github.com/nvim-neotest/nvim-nio)
 - [neotest](https://github.com/nvim-neotest/neotest) with
-  [neotest-vitest](https://github.com/marilari88/neotest-vitest) and
+  [neotest-vitest](https://github.com/marilari88/neotest-vitest),
+  [neotest-playwright](https://github.com/thenbe/neotest-playwright) and
   [neotest-golang](https://github.com/fredrikaverpil/neotest-golang)
 - [rustaceanvim](https://github.com/mrcjkb/rustaceanvim)
 
 ### HTTP and databases
 
-- [kulala.nvim](https://github.com/dont-be-evil-company/kulala.nvim)
+- [nvim-http-client](https://github.com/heilgar/nvim-http-client)
 - [vim-dadbod](https://github.com/tpope/vim-dadbod),
   [vim-dadbod-ui](https://github.com/kristijanhusak/vim-dadbod-ui) and
   [vim-dadbod-completion](
