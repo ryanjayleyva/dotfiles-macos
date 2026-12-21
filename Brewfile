@@ -17,6 +17,7 @@ brew "tmux"
 brew "herdr"
 cask "wezterm"
 cask "font-caskaydia-mono-nerd-font"
+cask "font-symbols-only-nerd-font"
 
 # Window management
 brew "asmvik/formulae/yabai"
@@ -47,6 +48,15 @@ brew "yq"
 brew "zoxide"
 brew "stow"
 brew "fastfetch"
+
+# Yazi previews
+brew "ffmpeg-full"
+brew "fzf"
+brew "imagemagick-full"
+brew "jq"
+brew "poppler"
+brew "resvg"
+brew "sevenzip"
 
 # Linting & formatting
 brew "actionlint"
