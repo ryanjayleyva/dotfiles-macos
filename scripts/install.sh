@@ -148,6 +148,8 @@ install_rust() {
 }
 
 link_dotfiles() {
+  # Create ~/.config so stow links its contents and not the directory
+  mkdir -p "$HOME/.config"
   (cd "$DOTFILES_DIR" && stow .)
 }
 
