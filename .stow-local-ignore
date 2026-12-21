@@ -9,7 +9,6 @@
 ^/scripts
 ^/\.github
 ^/\.gitleaks\.toml
-^/docs
 ^/\.ruff_cache
 ^/\.pre-commit-config\.yaml
 ^/\.pi/agent/mcp-.*\.json
