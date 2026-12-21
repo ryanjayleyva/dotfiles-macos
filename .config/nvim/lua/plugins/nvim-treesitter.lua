@@ -88,21 +88,8 @@ local function install_parsers()
 	install_task:await(vim.schedule_wrap(start_highlighting_in_open_buffers))
 end
 
--- Install parsers once Mason installs the CLI
-local function install_parsers_when_cli_ready(mason_package)
-	if mason_package.name == 'tree-sitter-cli' then
-		-- Schedule because Mason emits the event in a fast context
-		vim.schedule(install_parsers)
-	end
-end
-
--- Wait for Mason (plugins/mason.lua) to install the CLI because parsers compile with it
-if vim.fn.executable('tree-sitter') == 1 then
-	install_parsers()
-else
-	local mason_registry = require('mason-registry')
-	mason_registry:on('package:install:success', install_parsers_when_cli_ready)
-end
+-- Install parsers with the tree-sitter CLI from Homebrew
+install_parsers()
 
 -- Grow and shrink the selection with the built-in an and in
 -- Use remap because an and in are mappings
