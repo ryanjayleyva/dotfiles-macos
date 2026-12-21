@@ -30,6 +30,14 @@ report_failure() {
   fi
 }
 
+warn_on_version_mismatch() {
+  local name="$1" expected="$2" installed="$3"
+
+  if [[ "$installed" != "$expected" ]]; then
+    warn "Found $name ${installed:-of unknown version}, expected $expected. Left it unchanged."
+  fi
+}
+
 run_step() {
   CURRENT_STEP="$1"
   printf '\n==> %s\n' "$1"
@@ -104,7 +112,12 @@ install_brewfile() {
 }
 
 install_uv() {
+  local installed
+
+  # Report version drift but leave upgrades to uv self update
   if [[ -x "$HOME/.local/bin/uv" ]]; then
+    installed="$("$HOME/.local/bin/uv" --version 2>/dev/null | awk 'NR == 1 { print $2 }' || true)"
+    warn_on_version_mismatch uv "$UV_VERSION" "$installed"
     return
   fi
 
@@ -113,11 +126,16 @@ install_uv() {
 }
 
 install_mise() {
-  # mise.run build is faster and smaller than the Homebrew formula
+  local installed
+
+  # Report version drift but leave upgrades to mise self-update
   if [[ -x "$HOME/.local/bin/mise" ]]; then
+    installed="$("$HOME/.local/bin/mise" version 2>/dev/null | awk 'NR == 1 { print $1 }' || true)"
+    warn_on_version_mismatch mise "${MISE_VERSION#v}" "$installed"
     return
   fi
 
+  # mise.run build is faster and smaller than the Homebrew formula
   curl -fsSL https://mise.run | env MISE_VERSION="$MISE_VERSION" sh
 }
 
