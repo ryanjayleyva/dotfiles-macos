@@ -37,21 +37,13 @@ check_platform() {
   fi
 }
 
-is_installed() {
-  command -v "$1" &>/dev/null
-}
-
-load_homebrew() {
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-}
-
 install_homebrew() {
-  if ! is_installed brew; then
+  if [[ ! -x /opt/homebrew/bin/brew ]]; then
     # Read sudo input from the terminal when piped into bash
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
   fi
 
-  load_homebrew
+  eval "$(/opt/homebrew/bin/brew shellenv)"
 }
 
 clone_dotfiles() {
@@ -76,7 +68,7 @@ install_brewfile() {
 }
 
 install_uv() {
-  if is_installed uv; then
+  if [[ -x "$HOME/.local/bin/uv" ]]; then
     return
   fi
 
@@ -93,13 +85,11 @@ install_mise() {
 }
 
 install_rust() {
-  if ! is_installed rustup; then
+  if [[ ! -x "$HOME/.cargo/bin/rustup" ]]; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    # shellcheck disable=SC1091
-    source "$HOME/.cargo/env"
   fi
 
-  rustup component add rustfmt
+  "$HOME/.cargo/bin/rustup" component add rustfmt
 }
 
 link_dotfiles() {
