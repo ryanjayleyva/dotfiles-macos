@@ -3,7 +3,8 @@
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-macos}"
-DOTFILES_REPO="https://github.com/ryanjayleyva/dotfiles-macos.git"
+DOTFILES_SLUG="ryanjayleyva/dotfiles-macos"
+DOTFILES_REPO="https://github.com/$DOTFILES_SLUG.git"
 
 CURRENT_STEP="startup"
 
@@ -65,7 +66,13 @@ clone_dotfiles() {
 }
 
 verify_checkout() {
-  local file commit
+  local file commit origin
+
+  # Match the slug so HTTPS and SSH remotes both pass
+  origin="$(git -C "$DOTFILES_DIR" remote get-url origin)"
+  if [[ "$origin" != *"$DOTFILES_SLUG"* ]]; then
+    die "$DOTFILES_DIR tracks $origin, not $DOTFILES_SLUG. Move it aside."
+  fi
 
   for file in Brewfile .stow-local-ignore .config/mise/config.toml .config/mise/mise.lock; do
     if [[ ! -f "$DOTFILES_DIR/$file" ]]; then
