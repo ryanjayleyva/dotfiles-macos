@@ -47,9 +47,10 @@ brew "stow"
 brew "fastfetch"
 
 # Yazi previews
-brew "ffmpeg-full"
+# Link the keg-only formulae to put ffmpeg and magick on PATH
+brew "ffmpeg-full", link: true
 brew "fzf"
-brew "imagemagick-full"
+brew "imagemagick-full", link: true
 brew "jq"
 brew "poppler"
 brew "resvg"
