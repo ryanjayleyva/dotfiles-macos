@@ -36,3 +36,7 @@ go = "latest"
 
 # Debuggers (codelldb and js-debug-adapter stay in Mason)
 "aqua:go-delve/delve" = "latest"
+
+# Global CLIs
+"npm:@celigo/celigo-cli" = "latest"
+"npm:@earendil-works/pi-coding-agent" = "latest"
