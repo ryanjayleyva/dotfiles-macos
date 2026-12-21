@@ -5,10 +5,35 @@ set -euo pipefail
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-macos}"
 DOTFILES_REPO="https://github.com/ryanjayleyva/dotfiles-macos.git"
 
+CURRENT_STEP="startup"
+
+warn() {
+  printf 'Warning: %s\n' "$*" >&2
+}
+
+die() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
+}
+
+report_failure() {
+  local status=$?
+
+  if ((status != 0)); then
+    printf '\nInstall failed in %s with exit code %d.\n' "$CURRENT_STEP" "$status" >&2
+    printf '%s\n' 'Fix the error above and run the script again.' >&2
+  fi
+}
+
+run_step() {
+  CURRENT_STEP="$1"
+  printf '\n==> %s\n' "$1"
+  "$1"
+}
+
 check_platform() {
   if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
-    printf '%s\n' 'Unsupported platform: Apple Silicon only' >&2
-    exit 1
+    die 'Unsupported platform. Apple Silicon only.'
   fi
 }
 
@@ -85,13 +110,24 @@ install_mise_tools() {
   "$HOME/.local/bin/mise" install --locked --yes
 }
 
-check_platform
-install_homebrew
-clone_dotfiles
-trust_qmk
-install_brewfile
-install_uv
-install_mise
-install_rust
-link_dotfiles
-install_mise_tools
+main() {
+  local step
+
+  trap report_failure EXIT
+
+  for step in \
+    check_platform \
+    install_homebrew \
+    clone_dotfiles \
+    trust_qmk \
+    install_brewfile \
+    install_uv \
+    install_mise \
+    install_rust \
+    link_dotfiles \
+    install_mise_tools; do
+    run_step "$step"
+  done
+}
+
+main "$@"
