@@ -60,6 +60,8 @@ brew "sevenzip"
 
 # Linting & formatting
 brew "actionlint"
+brew "clang-format"
+brew "shellcheck"
 
 # Keyboard firmware
 brew "qmk/qmk/qmk"
