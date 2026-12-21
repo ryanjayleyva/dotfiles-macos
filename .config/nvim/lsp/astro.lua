@@ -1,7 +1,3 @@
--- Fall back to the package copy because Mason installs TypeScript with astro-ls
-local bundled_tsdk = vim.fn.stdpath('data')
-	.. '/mason/packages/astro-language-server/node_modules/typescript/lib'
-
 -- Check tsserverlibrary.js because TypeScript 7 dropped it and the server loads it
 local function workspace_tsdk(root)
 	local dir = root
@@ -35,7 +31,7 @@ return {
 	before_init = function(params, config)
 		local tsdk = config.root_dir and workspace_tsdk(config.root_dir)
 		params.initializationOptions = {
-			typescript = { tsdk = tsdk or bundled_tsdk },
+			typescript = { tsdk = tsdk },
 		}
 	end,
 }
