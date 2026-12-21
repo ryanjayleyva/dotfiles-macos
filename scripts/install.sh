@@ -173,6 +173,11 @@ configure_docker_plugins() {
   fi
 }
 
+start_services() {
+  yabai --start-service || warn 'Could not start yabai. Start it after granting Accessibility access.'
+  skhd --start-service || warn 'Could not start skhd. Start it after granting Accessibility access.'
+}
+
 main() {
   local step
 
@@ -190,7 +195,8 @@ main() {
     install_rust \
     link_dotfiles \
     install_mise_tools \
-    configure_docker_plugins; do
+    configure_docker_plugins \
+    start_services; do
     run_step "$step"
   done
 }
