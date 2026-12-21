@@ -178,6 +178,10 @@ start_services() {
   skhd --start-service || warn 'Could not start skhd. Start it after granting Accessibility access.'
 }
 
+install_git_hooks() {
+  (cd "$DOTFILES_DIR" && pre-commit install)
+}
+
 main() {
   local step
 
@@ -196,7 +200,8 @@ main() {
     link_dotfiles \
     install_mise_tools \
     configure_docker_plugins \
-    start_services; do
+    start_services \
+    install_git_hooks; do
     run_step "$step"
   done
 }
