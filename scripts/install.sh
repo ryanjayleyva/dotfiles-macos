@@ -182,6 +182,17 @@ install_git_hooks() {
   (cd "$DOTFILES_DIR" && pre-commit install)
 }
 
+print_next_steps() {
+  printf '%s\n' \
+    'Installation complete. Finish these steps manually.' \
+    '  1. Open a new terminal.' \
+    '  2. Run gh auth login.' \
+    '  3. Grant Accessibility access to yabai and skhd in System Settings.' \
+    '  4. Run yabai --restart-service and skhd --restart-service.' \
+    '  5. Run colima start.' \
+    '  6. Build the nvim image to use vvim.'
+}
+
 main() {
   local step
 
@@ -201,7 +212,8 @@ main() {
     install_mise_tools \
     configure_docker_plugins \
     start_services \
-    install_git_hooks; do
+    install_git_hooks \
+    print_next_steps; do
     run_step "$step"
   done
 }
