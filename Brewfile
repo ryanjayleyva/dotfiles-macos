@@ -3,12 +3,9 @@ tap "driceroland/tap"
 tap "asmvik/formulae"
 tap "qmk/qmk"
 
-# Languages & runtimes
+# Build tools
 brew "bear"
 brew "cmake"
-brew "go"
-brew "node"
-brew "pnpm"
 
 # Editor & terminal
 brew "neovim"
@@ -73,7 +70,3 @@ brew "colima"
 brew "docker"
 brew "docker-compose"
 brew "docker-buildx"
-
-# npm globals
-npm "@celigo/celigo-cli"
-npm "@earendil-works/pi-coding-agent"
