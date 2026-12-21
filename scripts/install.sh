@@ -52,9 +52,16 @@ install_homebrew() {
 }
 
 clone_dotfiles() {
-  if [[ ! -d "$DOTFILES_DIR" ]]; then
-    git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
+  if [[ -e "$DOTFILES_DIR/.git" ]]; then
+    return
   fi
+
+  # Refuse to clone over a directory this script did not create
+  if [[ -e "$DOTFILES_DIR" ]]; then
+    die "$DOTFILES_DIR exists but is not a git checkout. Move it aside."
+  fi
+
+  git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
 }
 
 trust_qmk() {
