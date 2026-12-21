@@ -47,7 +47,8 @@ load_homebrew() {
 
 install_homebrew() {
   if ! is_installed brew; then
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    # Read sudo input from the terminal when piped into bash
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
   fi
 
   load_homebrew
