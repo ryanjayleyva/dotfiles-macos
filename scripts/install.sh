@@ -6,6 +6,10 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-macos}"
 DOTFILES_SLUG="ryanjayleyva/dotfiles-macos"
 DOTFILES_REPO="https://github.com/$DOTFILES_SLUG.git"
 
+# Pin the versions
+UV_VERSION="0.14.0"
+MISE_VERSION="v2026.12.14"
+
 CURRENT_STEP="startup"
 
 warn() {
@@ -105,7 +109,7 @@ install_uv() {
   fi
 
   # Keep the installer out of ~/.zshrc so stow can link it
-  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
+  curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | env UV_NO_MODIFY_PATH=1 sh
 }
 
 install_mise() {
@@ -114,7 +118,7 @@ install_mise() {
     return
   fi
 
-  curl -fsSL https://mise.run | sh
+  curl -fsSL https://mise.run | env MISE_VERSION="$MISE_VERSION" sh
 }
 
 install_rust() {
