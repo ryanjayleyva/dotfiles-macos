@@ -104,7 +104,8 @@ install_uv() {
     return
   fi
 
-  curl -LsSf https://astral.sh/uv/install.sh | sh
+  # Keep the installer out of ~/.zshrc so stow can link it
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 }
 
 install_mise() {
