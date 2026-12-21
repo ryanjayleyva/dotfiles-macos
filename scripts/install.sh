@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-DOTFILES_DIR="$HOME/dotfiles-macos"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-macos}"
 DOTFILES_REPO="https://github.com/ryanjayleyva/dotfiles-macos.git"
 
 check_platform() {
