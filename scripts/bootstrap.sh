@@ -80,6 +80,10 @@ link_dotfiles() {
   (cd "$DOTFILES_DIR" && stow .)
 }
 
+install_mise_tools() {
+  "$HOME/.local/bin/mise" install --yes
+}
+
 check_platform
 install_homebrew
 clone_dotfiles
@@ -89,3 +93,4 @@ install_uv
 install_mise
 install_rust
 link_dotfiles
+install_mise_tools
