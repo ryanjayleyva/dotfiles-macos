@@ -40,6 +40,9 @@ path=(
   "$HOME/.local/share/nvim/mason/bin"
 )
 
+# Activate mise after PATH is set because it lives in ~/.local/bin
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+
 # Initialize completion system with the cached dump because -C skips the scan
 ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 [[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
