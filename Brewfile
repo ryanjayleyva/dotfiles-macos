@@ -1,5 +1,6 @@
 # Taps
 tap "driceroland/tap"
+tap "asmvik/formulae"
 tap "qmk/qmk"
 
 # Languages & runtimes
@@ -16,6 +17,10 @@ brew "tmux"
 brew "herdr"
 cask "wezterm"
 cask "font-caskaydia-mono-nerd-font"
+
+# Window management
+brew "asmvik/formulae/yabai"
+brew "asmvik/formulae/skhd"
 
 # Browser
 cask "driceroland/tap/search"
