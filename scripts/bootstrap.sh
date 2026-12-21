@@ -57,6 +57,15 @@ install_uv() {
   curl -LsSf https://astral.sh/uv/install.sh | sh
 }
 
+install_mise() {
+  # mise.run build is faster and smaller than the Homebrew formula
+  if [[ -x "$HOME/.local/bin/mise" ]]; then
+    return
+  fi
+
+  curl -fsSL https://mise.run | sh
+}
+
 install_rust() {
   if ! is_installed rustup; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -77,5 +86,6 @@ clone_dotfiles
 trust_qmk
 install_brewfile
 install_uv
+install_mise
 install_rust
 link_dotfiles
