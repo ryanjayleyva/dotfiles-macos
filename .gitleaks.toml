@@ -14,6 +14,8 @@ tags = ["privacy", "path"]
 [rules.allowlist]
 regexTarget = "match"
 regexes = ['''/(?:Users|home)/(?:runner|user|username|you|your-?name|<[^>]+>|\$\{?USER\}?|\$USER)/''']
+# Allow this removed plugin because its old commits hold a home path and history is scanned
+paths = ['''^\.config/rex/plugins/rex-agent-launcher/''']
 
 [[rules]]
 id = "email-address"
