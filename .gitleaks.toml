@@ -31,6 +31,8 @@ regexes = [
   '''^noreply@''',
   # Allow this address because it is the public one meant for sharing
   '''^hello\.rjleyva@gmail\.com$''',
+  # Allow this address because it is the tar author quoted in an npm deprecation notice
+  '''^i@izs\.me$''',
 ]
 
 [[rules]]
