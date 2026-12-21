@@ -74,8 +74,3 @@ rex.bind("ctrl+b>shift+;", "client.palette.toggle")
 rex.bind("ctrl+b>[", "pane.copy_mode.enter")
 rex.bind("ctrl+b>w", "pane.go_to")
 rex.bind("ctrl+b>b", "client.sidebar.toggle")
-
--- Rex Agent Launcher (https://github.com/ryanjayleyva/rex-agent-launcher)
-rex.bind("ctrl+b>shift+u", "launch_agent")
-rex.bind("ctrl+b>shift+y", "launch_agent_pane")
-rex.bind("ctrl+b>shift+b", "browse_sessions")
