@@ -81,7 +81,8 @@ link_dotfiles() {
 }
 
 install_mise_tools() {
-  "$HOME/.local/bin/mise" install --yes
+  # Fail on lockfile drift instead of resolving latest
+  "$HOME/.local/bin/mise" install --locked --yes
 }
 
 check_platform
