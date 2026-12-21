@@ -150,7 +150,10 @@ install_rust() {
 link_dotfiles() {
   # Create ~/.config so stow links its contents and not the directory
   mkdir -p "$HOME/.config"
-  (cd "$DOTFILES_DIR" && stow --restow --target="$HOME" .)
+
+  # Stow links nothing when any target conflicts
+  (cd "$DOTFILES_DIR" && stow --restow --target="$HOME" .) ||
+    die "Stow failed with exit code $?. Resolve the errors listed above."
 }
 
 install_mise_tools() {
