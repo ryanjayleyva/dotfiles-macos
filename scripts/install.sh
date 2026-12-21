@@ -161,6 +161,18 @@ install_mise_tools() {
   "$HOME/.local/bin/mise" install --locked --yes
 }
 
+configure_docker_plugins() {
+  local config="$HOME/.docker/config.json"
+
+  # Write the file here because docker stores credentials in it
+  mkdir -p "$HOME/.docker"
+  if [[ ! -f "$config" ]]; then
+    printf '{\n  "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]\n}\n' >"$config"
+  elif ! grep -q cliPluginsExtraDirs "$config"; then
+    warn "Left $config unchanged. Add cliPluginsExtraDirs to enable buildx and compose."
+  fi
+}
+
 main() {
   local step
 
@@ -177,7 +189,8 @@ main() {
     install_mise \
     install_rust \
     link_dotfiles \
-    install_mise_tools; do
+    install_mise_tools \
+    configure_docker_plugins; do
     run_step "$step"
   done
 }
